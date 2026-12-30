@@ -31,14 +31,18 @@ export const exportAttendancePDF = async (apiData) => {
      const appLogoUrl = `./logo.png`;
      const sysLogo = await loadImageBase64(appLogoUrl);
      if(sysLogo) doc.addImage(sysLogo, 'PNG', 170, 15, 25, 25);
-  } catch(e){}
+  } catch (e) {
+     console.warn('[PDF] No se pudo incrustar el logo de la aplicacion:', e?.message || e);
+  }
 
   if (report.logo) {
     try {
         let logoData = report.logo;
         if (!logoData.startsWith('data:image')) logoData = `data:image/png;base64,${logoData}`;
         doc.addImage(logoData, 'PNG', 15, 15, 25, 25);
-    } catch (e) {}
+    } catch (e) {
+        console.warn('[PDF] No se pudo incrustar el logo institucional:', e?.message || e);
+    }
   }
 
   // Encabezados

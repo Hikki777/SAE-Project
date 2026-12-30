@@ -1,6 +1,6 @@
 {
   "name": "sae",
-  "version": "1.1.9",
+  "version": "1.1.11",
   "description": "SAE - Sistema de Administración Educativa | Gestión Educativa Libre para instituciones de Guatemala",
   "main": "electron/main.js",
   "type": "commonjs",
@@ -16,9 +16,9 @@
     "build:frontend": "cd frontend && npm run build",
     "postinstall": "node scripts/safe-migrate.js",
     "pretest": "node setup-test-db.js",
-    "test": "cross-env NODE_ENV=test jest --coverage --verbose",
-    "test:watch": "cross-env NODE_ENV=test jest --watch",
-    "test:integration": "cross-env NODE_ENV=test jest backend/__tests__/asistencias-integration.test.js",
+    "test": "cross-env NODE_ENV=test DATABASE_URL=file:./prisma/test.db JWT_SECRET=sae-test-only-jwt-secret HMAC_SECRET=sae-test-only-hmac-secret jest --coverage --verbose",
+    "test:watch": "npm run pretest && cross-env NODE_ENV=test DATABASE_URL=file:./prisma/test.db JWT_SECRET=sae-test-only-jwt-secret HMAC_SECRET=sae-test-only-hmac-secret jest --watch",
+    "test:integration": "npm run pretest && cross-env NODE_ENV=test DATABASE_URL=file:./prisma/test.db JWT_SECRET=sae-test-only-jwt-secret HMAC_SECRET=sae-test-only-hmac-secret jest backend/__tests__/asistencias-integration.test.js",
     "seed": "node backend/prisma/seed.js",
     "prisma:studio": "npx prisma studio",
     "db:reset": "node backend/scripts/reset-db-clean.js",
@@ -179,10 +179,6 @@
       {
         "from": "build/temp_db/virgin.db",
         "to": "initial-data/virgin.db"
-      },
-      {
-        "from": ".env",
-        "to": ".env"
       },
       {
         "from": "build/node.exe",

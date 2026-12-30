@@ -9,9 +9,9 @@ const crypto = require('crypto');
 const multer = require('multer');
 const { getSSLCertificates } = require('./utils/ssl');
 
-// ─────────────────────────────────────────────
+// ---------------------------------------------
 // CONFIGURACIÓN DE VARIABLES DE ENTORNO
-// ─────────────────────────────────────────────
+// ---------------------------------------------
 const projectRoot = path.join(__dirname, '..');
 const saeDataDir = process.env.SAE_DATA_DIR; // En Electron, = %APPDATA%\SAE
 const isProduction = process.env.NODE_ENV === 'production';
@@ -106,13 +106,13 @@ ALLOWED_ORIGINS=
   }
 }
 
-// ─────────────────────────────────────────────
+// ---------------------------------------------
 // VALIDAR VARIABLES DE ENTORNO CRÍTICAS
-// ─────────────────────────────────────────────
+// ---------------------------------------------
 const requiredEnvVars = ['JWT_SECRET', 'HMAC_SECRET'];
 const missingVars = requiredEnvVars.filter(v => !process.env[v]);
 if (missingVars.length > 0) {
-  console.error(`\n❌ ERROR CRÍTICO: Faltan variables de entorno requeridas:`);
+  console.error(`\n[ERROR] ERROR CRÍTICO: Faltan variables de entorno requeridas:`);
   missingVars.forEach(v => console.error(`   - ${v}`));
   console.error(`\n   Por favor, configura estas variables en tu archivo .env`);
   console.error(`   Ver .env.example para referencia.\n`);
@@ -147,9 +147,9 @@ const { logger, logSystemStart, setupGlobalErrorHandlers } = require('./utils/lo
 const { requestLogger, attachRequestId } = require('./middlewares/requestLogger');
 const { UPLOADS_DIR, FRONTEND_DIR } = require('./utils/paths');
 
-// ─────────────────────────────────────────────
+// ---------------------------------------------
 // CREAR DIRECTORIOS NECESARIOS EN APPDATA\SAE
-// ─────────────────────────────────────────────
+// ---------------------------------------------
 if (isElectron && saeDataDir) {
   const requiredDirs = [
     saeDataDir,                                    // AppData\SAE
@@ -364,16 +364,6 @@ if (FRONTEND_DIR) {
   app.use(express.static(FRONTEND_DIR));
 }
 
-// Servir qr-mobile.html para celular (SIN LOGO)
-app.get('/qr-mobile.html', (req, res) => {
-  res.sendFile(path.join(__dirname, '../qr-mobile.html'));
-});
-
-// Servir qr-mobile-con-logo.html para celular (CON LOGO)
-app.get('/qr-mobile-con-logo.html', (req, res) => {
-  res.sendFile(path.join(__dirname, '../qr-mobile-con-logo.html'));
-});
-
 // Servir mobile-scanner.html — Lector de asistencias por QR para celular
 // Accesible desde cualquier dispositivo en la red local:
 //   http://IP_SERVIDOR:PUERTO/mobile-scanner.html
@@ -422,16 +412,6 @@ app.get('/api/certs/download', (req, res) => {
   });
 });
 
-
-// Servir imprimir-qr.html para imprimir QR codes
-app.get('/imprimir-qr.html', (req, res) => {
-  res.sendFile(path.join(__dirname, '../imprimir-qr.html'));
-});
-
-// Servir test-qr-display.html para pruebas
-app.get('/test-qr-display.html', (req, res) => {
-  res.sendFile(path.join(__dirname, '../test-qr-display.html'));
-});
 
 // Nota: La inicialización de directorios se realiza dentro de iniciar()
 // para garantizar el orden correcto del startup y el manejo de errores.
@@ -591,23 +571,25 @@ async function iniciar() {
   }
 }
 
-iniciar().catch((err) => {
-  logger.fatal({ err }, '[FATAL] Fallo al iniciar el servidor');
-  process.exit(1);
-});
+if (require.main === module) {
+  iniciar().catch((err) => {
+    logger.fatal({ err }, '[FATAL] Fallo al iniciar el servidor');
+    process.exit(1);
+  });
 
-// Manejar salida limpia
-process.on('SIGINT', async () => {
-  logger.info('[Server] SIGINT recibido — cerrando servidor de forma segura...');
-  await prisma.$disconnect();
-  process.exit(0);
-});
+  // Manejar salida limpia solo cuando el archivo sea el proceso principal.
+  process.on('SIGINT', async () => {
+    logger.info('[Server] SIGINT recibido - cerrando servidor de forma segura...');
+    await prisma.$disconnect();
+    process.exit(0);
+  });
 
-process.on('SIGTERM', async () => {
-  logger.info('[Server] SIGTERM recibido — cerrando servidor de forma segura...');
-  await prisma.$disconnect();
-  process.exit(0);
-});
+  process.on('SIGTERM', async () => {
+    logger.info('[Server] SIGTERM recibido - cerrando servidor de forma segura...');
+    await prisma.$disconnect();
+    process.exit(0);
+  });
+}
 
 module.exports = app;
 

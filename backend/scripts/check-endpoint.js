@@ -12,9 +12,9 @@ async function checkEndpoint() {
     console.log('Data:', JSON.stringify(res.data, null, 2));
     
     if (res.data.qrsGenerados !== undefined) {
-      console.log('✅ qrsGenerados found:', res.data.qrsGenerados);
+      console.log('[OK] qrsGenerados found:', res.data.qrsGenerados);
     } else {
-      console.log('❌ qrsGenerados NOT found in response');
+      console.log('[ERROR] qrsGenerados NOT found in response');
     }
   } catch (error) {
     console.error('Request failed:', error.message);

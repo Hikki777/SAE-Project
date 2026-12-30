@@ -7,7 +7,7 @@ const { logger } = require('../utils/logger');
  * Codificado en base64url
  */
 
-const HMAC_SECRET = process.env.HMAC_SECRET || 'default_secret_change_in_production';
+const HMAC_SECRET = process.env.HMAC_SECRET;
 
 /**
  * Generar token seguro para QR
@@ -16,6 +16,10 @@ const HMAC_SECRET = process.env.HMAC_SECRET || 'default_secret_change_in_product
  * @returns {string} Token en base64url
  */
 function generarToken(personaTipo, personaId) {
+  if (!HMAC_SECRET) {
+    throw new Error('HMAC_SECRET no esta configurado');
+  }
+
   const uuid = crypto.randomUUID();
   const ts = Date.now();
   const payload = `${uuid}:${personaTipo}:${personaId}:${ts}`;
@@ -36,17 +40,22 @@ function generarToken(personaTipo, personaId) {
  */
 function validarToken(tokenB64) {
   try {
+    if (!HMAC_SECRET) return null;
+
     const raw = Buffer.from(tokenB64, 'base64url').toString('utf8');
     const [payload, signature] = raw.split('.');
     
     if (!payload || !signature) return null;
     
+    if (!/^[a-f0-9]{64}$/i.test(signature)) return null;
+
     const expected = crypto
       .createHmac('sha256', HMAC_SECRET)
       .update(payload)
-      .digest('hex');
+      .digest();
+    const received = Buffer.from(signature, 'hex');
     
-    if (expected !== signature) {
+    if (!crypto.timingSafeEqual(expected, received)) {
       logger.warn({ tokenPreview: tokenB64.substring(0, 20) }, '[WARNING] Firma de token inválida');
       return null;
     }

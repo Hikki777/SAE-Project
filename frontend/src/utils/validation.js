@@ -38,7 +38,7 @@ export const calculatePasswordStrength = (password) => {
   }
 
   // Contiene caracteres especiales (15 puntos)
-  if (/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password)) {
+  if (/[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/.test(password)) {
     score += 15;
   } else {
     feedback.push('Agrega símbolos especiales');

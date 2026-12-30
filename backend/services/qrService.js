@@ -291,7 +291,7 @@ function obtenerRutasQr(personaTipo, carnet) {
 }
 
 /**
- * Guardar logo institucional (Base64 → Almacenamiento)
+ * Guardar logo institucional (Base64 -> Almacenamiento)
  */
 async function guardarLogo(base64Data, filename = 'logo.png') {
   try {

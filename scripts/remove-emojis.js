@@ -1,78 +1,79 @@
+#!/usr/bin/env node
+
+/** Replace pictographs in command-line source with readable ASCII labels. */
 const fs = require('fs');
 const path = require('path');
 
-// Mapeo de emojis a reemplazos ASCII
-const emojiReplacements = {
-  '🚀': '[OK]',
-  '✅': '[OK]',
-  '❌': '[ERROR]',
-  '⚠️': '[WARNING]',
-  '🔌': '[DATABASE]',
-  '🔍': '[DEBUG]',
-  '📋': '[API]',
-  '📝': '[API]',
-  '📄': '[REPORT]',
-  '📊': '[REPORT]',
-  '📥': '[REQUEST]',
-  '🔄': '[HTTP]',
-  '💾': '[CACHE]',
-  '🗑️': '[CACHE]',
-  '🧹': '[CLEANUP]',
-  '🌱': '[SEED]',
-  '🏫': '[SEED]',
-  '📚': '[SEED]',
-  '👨‍🏫': '[SEED]',
+const ROOT = path.resolve(__dirname, '..');
+const TARGET_DIRS = ['scripts', 'backend', 'electron'];
+const EXCLUDED_DIRS = new Set(['node_modules', 'prisma-client', '__tests__', 'coverage', 'temp', 'certs']);
+const EXCLUDED = new Set([path.resolve(__filename)]);
+const CODE_EXTENSIONS = new Set(['.js', '.cjs', '.mjs', '.ps1', '.vbs']);
+const GRAPHEME_WITH_PICTOGRAPH = /[\p{Extended_Pictographic}\u2600-\u27BF]/u;
+
+const CHAR_REPLACEMENTS = {
+  '\u2500': '-',
+  '\u2550': '=',
+  '\u2551': '|',
+  '\u2554': '+',
+  '\u2557': '+',
+  '\u255A': '+',
+  '\u255D': '+',
+  '\u2192': '->',
+  '\u2022': '-',
+  '\u25C7': '*',
 };
 
-// Archivos a procesar (excluyendo seed.js)
-const filesToProcess = [
-  'backend/services/reportService.js',
-  'backend/services/qrService.js',
-  'backend/services/tokenService.js',
+function replacementFor(grapheme) {
+  if (grapheme.includes('\u2705') || grapheme.includes('\u2713')) return '[OK]';
+  if (grapheme.includes('\u274c') || grapheme.includes('\u2717')) return '[ERROR]';
+  if (grapheme.includes('\u26a0')) return '[WARN]';
+  return '[INFO]';
+}
 
-  'backend/routes/reportes.js',
-  'backend/routes/asistencias.js',
-  'backend/routes/usuarios.js',
-  'backend/routes/alumnos.js',
-  'backend/routes/docentes.js',
-  'backend/routes/auth.js',
-  'backend/routes/qr.js',
-  'backend/middlewares/requestLogger.js',
-  'backend/middlewares/cache.js',
-];
-
-const projectRoot = path.join(__dirname, '..');
-let totalReplacements = 0;
-
-console.log('[SCRIPT] Iniciando reemplazo masivo de emojis...\n');
-
-filesToProcess.forEach(relPath => {
-  const fullPath = path.join(projectRoot, relPath);
-  
-  if (!fs.existsSync(fullPath)) {
-    console.log(`[SKIP] ${relPath} - Archivo no encontrado`);
-    return;
-  }
-
-  let content = fs.readFileSync(fullPath, 'utf8');
-  let fileReplacements = 0;
-  
-  Object.entries(emojiReplacements).forEach(([emoji, replacement]) => {
-    const regex = new RegExp(emoji, 'g');
-    const matches = content.match(regex);
-    if (matches) {
-      content = content.replace(regex, replacement);
-      fileReplacements += matches.length;
+function collectFiles(directory) {
+  if (!fs.existsSync(directory)) return [];
+  return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const fullPath = path.join(directory, entry.name);
+    if (entry.isDirectory()) {
+      if (EXCLUDED_DIRS.has(entry.name)) return [];
+      return collectFiles(fullPath);
     }
+    if (entry.isFile() && CODE_EXTENSIONS.has(path.extname(entry.name).toLowerCase())) {
+      return [fullPath];
+    }
+    return [];
   });
+}
 
-  if (fileReplacements > 0) {
-    fs.writeFileSync(fullPath, content, 'utf8');
-    console.log(`[OK] ${relPath} - ${fileReplacements} reemplazos`);
-    totalReplacements += fileReplacements;
-  } else {
-    console.log(`[SKIP] ${relPath} - Sin emojis`);
+const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+let changedFiles = 0;
+let replacements = 0;
+
+for (const relativeDirectory of TARGET_DIRS) {
+  const directory = path.join(ROOT, relativeDirectory);
+  for (const filePath of collectFiles(directory)) {
+    if (EXCLUDED.has(path.resolve(filePath))) continue;
+
+    const original = fs.readFileSync(filePath, 'utf8');
+    let fileReplacements = 0;
+    const updated = Array.from(segmenter.segment(original), ({ segment }) => {
+      if (CHAR_REPLACEMENTS[segment]) {
+        fileReplacements += 1;
+        return CHAR_REPLACEMENTS[segment];
+      }
+      if (!GRAPHEME_WITH_PICTOGRAPH.test(segment)) return segment;
+      fileReplacements += 1;
+      return replacementFor(segment);
+    }).join('');
+
+    if (fileReplacements > 0) {
+      fs.writeFileSync(filePath, updated, 'utf8');
+      changedFiles += 1;
+      replacements += fileReplacements;
+      console.log(`[OK] ${path.relative(ROOT, filePath)}: ${fileReplacements} reemplazos`);
+    }
   }
-});
+}
 
-console.log(`\n[DONE] Total de emojis reemplazados: ${totalReplacements}`);
+console.log(`[DONE] ${replacements} pictogramas reemplazados en ${changedFiles} archivos.`);

@@ -18,9 +18,9 @@ Write-Host "1. Limpiando caché de electron-builder..." -ForegroundColor Green
 $cacheDir = Join-Path $projectRoot "node_modules\.cache"
 if (Test-Path $cacheDir) {
     Remove-Item -Recurse -Force $cacheDir
-    Write-Host "   ✓ Caché de electron-builder limpiado" -ForegroundColor Green
+    Write-Host "   [OK] Caché de electron-builder limpiado" -ForegroundColor Green
 } else {
-    Write-Host "   ✓ No había caché anterior" -ForegroundColor Green
+    Write-Host "   [OK] No había caché anterior" -ForegroundColor Green
 }
 Write-Host ""
 
@@ -29,9 +29,9 @@ Write-Host "2. Limpiando carpetas de release anteriores..." -ForegroundColor Gre
 $releaseDir = Join-Path $projectRoot "release"
 if (Test-Path $releaseDir) {
     Remove-Item -Recurse -Force $releaseDir
-    Write-Host "   ✓ Carpeta de release limpiada" -ForegroundColor Green
+    Write-Host "   [OK] Carpeta de release limpiada" -ForegroundColor Green
 } else {
-    Write-Host "   ✓ No había release anterior" -ForegroundColor Green
+    Write-Host "   [OK] No había release anterior" -ForegroundColor Green
 }
 Write-Host ""
 
@@ -40,9 +40,9 @@ Write-Host "3. Verificando logo del instalador..." -ForegroundColor Green
 $logoPath = Join-Path $projectRoot "frontend\public\logo.ico"
 if (Test-Path $logoPath) {
     $logoSize = (Get-Item $logoPath).Length / 1KB
-    Write-Host "   ✓ Logo encontrado: $logoSize KB" -ForegroundColor Green
+    Write-Host "   [OK] Logo encontrado: $logoSize KB" -ForegroundColor Green
 } else {
-    Write-Host "   ✗ Logo NO encontrado en: $logoPath" -ForegroundColor Red
+    Write-Host "   [ERROR] Logo NO encontrado en: $logoPath" -ForegroundColor Red
     Write-Host "   Asegúrese de que el logo existe en frontend/public/logo.ico" -ForegroundColor Yellow
 }
 Write-Host ""
@@ -51,9 +51,9 @@ Write-Host ""
 Write-Host "4. Verificando script NSIS personalizado..." -ForegroundColor Green
 $nsisScript = Join-Path $projectRoot "build\installer.nsh"
 if (Test-Path $nsisScript) {
-    Write-Host "   ✓ Script NSIS encontrado" -ForegroundColor Green
+    Write-Host "   [OK] Script NSIS encontrado" -ForegroundColor Green
 } else {
-    Write-Host "   ✗ Script NSIS NO encontrado" -ForegroundColor Red
+    Write-Host "   [ERROR] Script NSIS NO encontrado" -ForegroundColor Red
 }
 Write-Host ""
 
@@ -63,9 +63,9 @@ $dirs = @("frontend/dist", "backend", "electron", "prisma")
 foreach ($dir in $dirs) {
     $dirPath = Join-Path $projectRoot $dir
     if (Test-Path $dirPath) {
-        Write-Host "   ✓ $dir existe" -ForegroundColor Green
+        Write-Host "   [OK] $dir existe" -ForegroundColor Green
     } else {
-        Write-Host "   ✗ $dir NO existe" -ForegroundColor Red
+        Write-Host "   [ERROR] $dir NO existe" -ForegroundColor Red
     }
 }
 Write-Host ""
@@ -79,9 +79,9 @@ $buildSuccess = $LASTEXITCODE -eq 0
 Pop-Location
 
 if ($buildSuccess) {
-    Write-Host "   ✓ Frontend compilado exitosamente" -ForegroundColor Green
+    Write-Host "   [OK] Frontend compilado exitosamente" -ForegroundColor Green
 } else {
-    Write-Host "   ✗ Error al compilar frontend" -ForegroundColor Red
+    Write-Host "   [ERROR] Error al compilar frontend" -ForegroundColor Red
     exit 1
 }
 Write-Host ""
@@ -91,9 +91,9 @@ Write-Host "7. Generando instalador..." -ForegroundColor Green
 Write-Host "   Ejecutando: npm run dist:win" -ForegroundColor Yellow
 & npm run dist:win
 if ($LASTEXITCODE -eq 0) {
-    Write-Host "   ✓ Instalador generado exitosamente" -ForegroundColor Green
+    Write-Host "   [OK] Instalador generado exitosamente" -ForegroundColor Green
 } else {
-    Write-Host "   ✗ Error al generar instalador" -ForegroundColor Red
+    Write-Host "   [ERROR] Error al generar instalador" -ForegroundColor Red
     exit 1
 }
 Write-Host ""
@@ -108,10 +108,10 @@ if (Test-Path $releaseDir) {
 if ($installers.Count -gt 0) {
     foreach ($installer in $installers) {
         $size = $installer.Length / 1MB
-        Write-Host "   ✓ Instalador encontrado: $($installer.Name) ($([Math]::Round($size, 2)) MB)" -ForegroundColor Green
+        Write-Host "   [OK] Instalador encontrado: $($installer.Name) ($([Math]::Round($size, 2)) MB)" -ForegroundColor Green
     }
 } else {
-    Write-Host "   ✗ No se encontró archivo .exe del instalador" -ForegroundColor Red
+    Write-Host "   [ERROR] No se encontró archivo .exe del instalador" -ForegroundColor Red
 }
 Write-Host ""
 

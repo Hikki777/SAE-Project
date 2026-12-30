@@ -56,10 +56,10 @@ function extraerFechaNacimiento(fila) {
   return isNaN(parsed.getTime()) ? null : parsed;
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
+// -----------------------------------------------------------------------------
 // POST /api/importar/alumnos
 // Importar alumnos masivamente desde Excel o JSON
-// ─────────────────────────────────────────────────────────────────────────────
+// -----------------------------------------------------------------------------
 router.post('/alumnos', upload.single('archivo'), async (req, res) => {
   if (!req.file) {
     return res.status(400).json({ error: 'No se recibio ningun archivo' });
@@ -165,10 +165,10 @@ router.post('/alumnos', upload.single('archivo'), async (req, res) => {
   }
 });
 
-// ─────────────────────────────────────────────────────────────────────────────
+// -----------------------------------------------------------------------------
 // POST /api/importar/personal
 // Importar personal/docentes masivamente desde Excel o JSON
-// ─────────────────────────────────────────────────────────────────────────────
+// -----------------------------------------------------------------------------
 router.post('/personal', upload.single('archivo'), async (req, res) => {
   if (!req.file) {
     return res.status(400).json({ error: 'No se recibio ningun archivo' });
@@ -269,10 +269,10 @@ router.post('/personal', upload.single('archivo'), async (req, res) => {
   }
 });
 
-// ─────────────────────────────────────────────────────────────────────────────
+// -----------------------------------------------------------------------------
 // GET /api/importar/plantilla/alumnos
 // Descargar plantilla Excel para alumnos
-// ─────────────────────────────────────────────────────────────────────────────
+// -----------------------------------------------------------------------------
 router.get('/plantilla/alumnos', verifyJWT, (req, res) => {
   const datos = [
     { nombres: 'Juan Carlos', apellidos: 'Garcia Lopez',    grado: '1ro. Basico',         seccion: 'A', jornada: 'Matutina', sexo: 'Masculino', carrera: '',                           especialidad: '',         fecha_nacimiento: '2010-05-15', carnet: '' },
@@ -290,10 +290,10 @@ router.get('/plantilla/alumnos', verifyJWT, (req, res) => {
   res.send(buffer);
 });
 
-// ─────────────────────────────────────────────────────────────────────────────
+// -----------------------------------------------------------------------------
 // GET /api/importar/plantilla/personal
 // Descargar plantilla Excel para personal
-// ─────────────────────────────────────────────────────────────────────────────
+// -----------------------------------------------------------------------------
 router.get('/plantilla/personal', verifyJWT, (req, res) => {
   const datos = [
     { nombres: 'Roberto',   apellidos: 'Hernandez Soto', cargo: 'Docente',   jornada: 'Matutina', sexo: 'Masculino', grado_guia: '1ro. Basico', curso: 'Matematicas, Fisica', fecha_nacimiento: '1985-03-10', carnet: '' },

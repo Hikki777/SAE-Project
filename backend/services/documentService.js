@@ -205,11 +205,11 @@ const generarCartaBuenaConducta = async (alumnoId, periodo = null) => {
     
     const textoCarta = `Por medio de la presente, hacemos constar que el/la estudiante ${alumno.nombres} ${alumno.apellidos}, identificado/a con carnet No. ${alumno.carnet}, quien cursa el grado ${alumno.grado}${alumno.carrera ? ` en la carrera de ${alumno.carrera}` : ''}, ha demostrado durante su permanencia en esta institución educativa:
 
-• EXCELENTE COMPORTAMIENTO en el aula y en todas las actividades institucionales
-• RESPETO hacia sus compañeros, docentes y personal administrativo
-• CUMPLIMIENTO de las normas y reglamentos institucionales
-• ASISTENCIA REGULAR a clases (${asistencias} registros de asistencia en el período evaluado)
-• ACTITUD POSITIVA y colaborativa en el ambiente escolar
+- EXCELENTE COMPORTAMIENTO en el aula y en todas las actividades institucionales
+- RESPETO hacia sus compañeros, docentes y personal administrativo
+- CUMPLIMIENTO de las normas y reglamentos institucionales
+- ASISTENCIA REGULAR a clases (${asistencias} registros de asistencia en el período evaluado)
+- ACTITUD POSITIVA y colaborativa en el ambiente escolar
 
 Durante el tiempo que ha permanecido en nuestra institución, no se ha registrado ninguna falta disciplinaria grave que amerite sanción.
 
@@ -290,7 +290,7 @@ const generarCertificadoEstudios = async (alumnoId) => {
       
       alumno.historial.forEach((registro) => {
         doc.font(STYLES.body.font).fontSize(STYLES.body.fontSize);
-        doc.text(`• Año ${registro.anio_escolar}: ${registro.grado_cursado} - ${registro.promovido ? 'APROBADO' : 'REPROBADO'}${registro.carrera ? ` (${registro.carrera})` : ''}`);
+        doc.text(`- Año ${registro.anio_escolar}: ${registro.grado_cursado} - ${registro.promovido ? 'APROBADO' : 'REPROBADO'}${registro.carrera ? ` (${registro.carrera})` : ''}`);
       });
     } else {
       doc.text('(Sin historial académico registrado)');
@@ -408,7 +408,7 @@ const generarCarnetAlumno = async (alumnoId) => {
       const placeholder = Buffer.from(
         `<svg width="250" height="300">
           <rect width="250" height="300" fill="#e5e7eb"/>
-          <text x="125" y="150" font-size="60" text-anchor="middle" fill="#9ca3af">👤</text>
+          <text x="125" y="150" font-size="60" text-anchor="middle" fill="#9ca3af">[INFO]</text>
         </svg>`
       );
       composites.push({ input: placeholder, top: photoY, left: photoX });
@@ -530,7 +530,7 @@ const generarCarnetPersonal = async (personalId) => {
       const placeholder = Buffer.from(
         `<svg width="250" height="300">
           <rect width="250" height="300" fill="#e5e7eb"/>
-          <text x="125" y="150" font-size="60" text-anchor="middle" fill="#9ca3af">👤</text>
+          <text x="125" y="150" font-size="60" text-anchor="middle" fill="#9ca3af">[INFO]</text>
         </svg>`
       );
       composites.push({ input: placeholder, top: photoY, left: photoX });

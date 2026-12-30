@@ -131,10 +131,13 @@ class CacheManager {
 // Singleton
 const cacheManager = new CacheManager();
 
-// Limpieza automática cada 10 minutos
-setInterval(() => {
+// Limpieza automática cada 10 minutos (unref para no bloquear cierre en tests/procesos)
+const cleanupInterval = setInterval(() => {
   cacheManager.cleanup();
 }, 10 * 60 * 1000);
+if (typeof cleanupInterval.unref === 'function') {
+  cleanupInterval.unref();
+}
 
 /**
  * Middleware para cachear respuestas GET

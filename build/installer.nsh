@@ -172,8 +172,9 @@
   DetailPrint "  [1/5] Verificando procesos..."
   
   ; Cerrar procesos activos
-  ExecWait 'taskkill /F /IM SAE.exe /T 2>nul' $0
-  ExecWait 'taskkill /F /IM node.exe /T 2>nul' $0
+  ExecWait 'taskkill /F /IM "SAE - Sistema de Administración Educativa.exe" /T 2>nul' $0
+  ; El backend se cierra junto con SAE. No terminar node.exe globalmente:
+  ; podria cerrar procesos Node de otras aplicaciones del usuario.
   
   Sleep 1000
   DetailPrint "      ✓ Procesos cerrados"

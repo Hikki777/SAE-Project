@@ -27,12 +27,10 @@ import {
   Legend,
   ResponsiveContainer,
 } from "recharts";
-import client, { API_URL, BASE_URL } from "../api/client";
+import { BASE_URL } from "../api/client";
 import {
   healthAPI,
-  alumnosAPI,
   asistenciasAPI,
-  docentesAPI,
   institucionAPI,
   dashboardAPI,
 } from "../api/endpoints";
@@ -223,23 +221,11 @@ export default function Dashboard() {
 
   const fetchStats = async () => {
     try {
-      // Usar qrAPI.list para contar QRs reales en BD en lugar de diagnostics
-      const [health, alumnos, personalResp] = await Promise.all([
-        healthAPI.check().catch(() => ({ data: { status: "error" } })),
-        alumnosAPI.list().catch(() => ({ data: { total: 0, alumnos: [] } })),
-        docentesAPI.list().catch(() => ({ data: { personal: [] } })),
-      ]);
-
+      const health = await healthAPI
+        .check()
+        .catch(() => ({ data: { status: "error" } }));
       const newStatus = health.data?.status === "ok" ? "online" : "offline";
-      setStats({
-        status: newStatus,
-        alumnos: alumnos.data?.total || 0,
-        personal:
-          personalResp.data?.personal?.length ||
-          personalResp.data?.docentes?.length ||
-          0,
-        qrs: 0, // Ya no contamos QRs por diagnóstico de archivos. Podríamos implementar un endpoint de conteo si fuera vital.
-      });
+      setStats((prev) => ({ ...prev, status: newStatus }));
     } catch (error) {
       console.error("Error fetching stats:", error);
       toast.error("Error al cargar estadísticas del sistema");
@@ -810,7 +796,7 @@ export default function Dashboard() {
               Alumnos
             </p>
             <h3 className="text-2xl font-bold text-gray-800 dark:text-white">
-              {stats.alumnos}
+              {dashboardStats?.totales?.activos ?? stats.alumnos}
             </h3>
           </div>
           <div className="h-12 w-12 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center text-blue-600 dark:text-blue-400">
@@ -825,7 +811,7 @@ export default function Dashboard() {
               Personal
             </p>
             <h3 className="text-2xl font-bold text-gray-800 dark:text-white">
-              {stats.personal}
+              {dashboardStats?.personalActivos ?? dashboardStats?.personal ?? stats.personal}
             </h3>
           </div>
           <div className="h-12 w-12 rounded-full bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center text-orange-500 dark:text-orange-400">

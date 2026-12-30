@@ -13,7 +13,7 @@
  *   node scripts/safe-migrate.js
  */
 
-// ── GUARDIA DE SEGURIDAD ────────────────────────────────────────────────────
+// -- GUARDIA DE SEGURIDAD ----------------------------------------------------
 // Este script SOLO debe ejecutarse en entorno de desarrollo local.
 // En producción (Electron) las migraciones se aplican automáticamente
 // en bootstrap.js vía ALTER TABLE (sin prisma CLI).
@@ -30,7 +30,7 @@ if (isCI && process.env.NODE_ENV === 'production') {
   console.log('[safe-migrate] Build de producción detectado. Omitiendo migraciones de CLI.');
   process.exit(0);
 }
-// ───────────────────────────────────────────────────────────────────────────
+// ---------------------------------------------------------------------------
 
 require('dotenv').config();
 const { execSync } = require('child_process');
@@ -41,10 +41,10 @@ const ROOT_DIR = path.resolve(__dirname, '..');
 
 function log(msg, type = 'info') {
   const icons = {
-    info: '📋',
-    success: '✅',
-    warn: '⚠️ ',
-    error: '❌'
+    info: '[INFO]',
+    success: '[OK]',
+    warn: '[WARN] ',
+    error: '[ERROR]'
   };
   const colors = {
     info: '\x1b[36m',    // cyan

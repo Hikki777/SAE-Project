@@ -13,10 +13,10 @@ const rl = readline.createInterface({
 });
 
 async function main() {
-  console.log('🔙 SISTEMA DE RESTAURACIÓN (ROLLBACK)');
+  console.log('[INFO] SISTEMA DE RESTAURACIÓN (ROLLBACK)');
   
   if (!fs.existsSync(BACKUP_DIR)) {
-    console.error('❌ No se encontró directorio de backups.');
+    console.error('[ERROR] No se encontró directorio de backups.');
     process.exit(1);
   }
 
@@ -27,7 +27,7 @@ async function main() {
     .reverse(); // Más recientes primero
 
   if (files.length === 0) {
-    console.error('❌ No hay backups disponibles.');
+    console.error('[ERROR] No hay backups disponibles.');
     process.exit(1);
   }
 
@@ -45,7 +45,7 @@ async function main() {
 
     const targetBackup = path.join(BACKUP_DIR, files[index]);
 
-    rl.question('⚠️ ¿Estás SEGURO? Esto sobrescribirá los datos actuales. (s/n): ', async (confirm) => {
+    rl.question('[WARN] ¿Estás SEGURO? Esto sobrescribirá los datos actuales. (s/n): ', async (confirm) => {
       if (confirm.toLowerCase() === 's') {
         try {
           await restoreSystemBackup(targetBackup, SYSTEM_PASSWORD);

@@ -16,7 +16,7 @@ export default function JustificacionesPanel() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const isModoRevision = searchParams.get('modo') === 'revision';
-  const [ausentesRevision, setAusentesRevision] = useState(() => {
+  const [ausentesRevision] = useState(() => {
     if (isModoRevision) {
       const almacenados = sessionStorage.getItem('ausentes_revision');
       return almacenados ? JSON.parse(almacenados) : [];
@@ -43,7 +43,6 @@ export default function JustificacionesPanel() {
     fechaFin: '',
     rangoRapido: 'hoy'
   });
-  const [mostrarFiltrosAvanzados, setMostrarFiltrosAvanzados] = useState(false);
 
   // Paginación
   const [paginaActual, setPaginaActual] = useState(1);
@@ -63,8 +62,6 @@ export default function JustificacionesPanel() {
   const [showModalJustificarAusente, setShowModalJustificarAusente] = useState(false);
 
   // Estado para personas (no se usan en carga pero se declaran para evitar error)
-  const [alumnos, setAlumnos] = useState([]);
-  const [personal, setPersonal] = useState([]);
 
   // Cargar datos iniciales
   useEffect(() => {
@@ -99,23 +96,6 @@ export default function JustificacionesPanel() {
       cargarDatos();
     }
   }, [isModoRevision]);
-
-  // Cargar lista de alumnos y personal
-  useEffect(() => {
-    const cargarPersonas = async () => {
-      try {
-        const [alumnosRes, personalRes] = await Promise.all([
-          client.get('/alumnos'),
-          client.get('/personal')
-        ]);
-        setAlumnos(alumnosRes.data.alumnos || []);
-        setPersonal(personalRes.data.personal || []);
-      } catch (error) {
-        console.error('Error cargando personas:', error);
-      }
-    };
-    cargarPersonas();
-  }, []);
 
   const cargarDatos = async () => {
     setLoading(true);
@@ -251,15 +231,17 @@ export default function JustificacionesPanel() {
       case 'hoy':
         inicio = fin;
         break;
-      case 'semana':
+      case 'semana': {
         const hace7 = new Date();
         hace7.setDate(hoy.getDate() - 7);
         inicio = formatDate(hace7);
         break;
-      case 'mes':
+      }
+      case 'mes': {
         const inicioMes = new Date(hoy.getFullYear(), hoy.getMonth(), 1);
         inicio = formatDate(inicioMes);
         break;
+      }
       default:
         return; 
     }
@@ -640,14 +622,6 @@ export default function JustificacionesPanel() {
           <div className="flex gap-2 items-end">
             <button
               onClick={() => {
-                const hoy = new Date();
-                const formatDate = (date) => {
-                  const year = date.getFullYear();
-                  const month = String(date.getMonth() + 1).padStart(2, '0');
-                  const day = String(date.getDate()).padStart(2, '0');
-                  return `${year}-${month}-${day}`;
-                };
-                const hoyFormato = formatDate(hoy);
                 setFiltros({
                   busqueda: '', 
                   estado: '', 
@@ -952,7 +926,7 @@ function FilaJustificacion({ excusa, onAprobar, onRechazar, onVerDetalles }) {
   );
 }
 
-function ModalDetalles({ persona, excusa, onClose, formatFecha, baseUrl }) {
+function ModalDetalles({ persona, excusa, onClose, formatFecha }) {
   const [imgError, setImgError] = useState(false);
   const [cargandoAccion, setCargandoAccion] = useState(false);
   const [motivoRechazo, setMotivoRechazo] = useState('');
@@ -1198,4 +1172,3 @@ function ModalDetalles({ persona, excusa, onClose, formatFecha, baseUrl }) {
 }
 
 // Estilos adicionales para inputs
-const inputStyle = "w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100";

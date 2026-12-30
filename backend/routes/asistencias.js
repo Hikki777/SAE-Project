@@ -205,9 +205,15 @@ router.get('/', cacheMiddleware('list'), async (req, res) => {
         lte: new Date(fechaHasta)
       };
     } else if (fecha) {
-      const fechaInicio = new Date(fecha);
+      let fechaInicio;
+      if (fecha.includes('-')) {
+        const [y, m, d] = fecha.split('-').map(Number);
+        fechaInicio = new Date(y, m - 1, d);
+      } else {
+        fechaInicio = new Date(fecha);
+      }
       fechaInicio.setHours(0, 0, 0, 0);
-      const fechaFin = new Date(fecha);
+      const fechaFin = new Date(fechaInicio);
       fechaFin.setHours(23, 59, 59, 999);
 
       where.timestamp = {
@@ -367,6 +373,13 @@ router.get('/hoy', async (req, res) => {
   }
 });
 
+function formatLocalDate(date) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
 /**
  * GET /api/asistencias/ausentes
  * Detectar personas que no marcaron asistencia en una fecha específica
@@ -417,20 +430,7 @@ router.get('/ausentes', async (req, res) => {
       }
     });
 
-    if (asistenciasDelDia.length === 0) {
-      // Nadie ha asistido aún en el día, se asume que no ha iniciado la toma de asistencia.
-      return res.json({
-        fecha: fechaInicio.toISOString().split('T')[0],
-        total: 0,
-        ausentes: [],
-        stats: {
-          alumnos: 0,
-          personal: 0
-        }
-      });
-    }
-
-    // Crear sets de IDs que SÍ asistieron
+    // Crear sets de IDs que SÍ asistieron (separados por tabla para evitar colisiones)
     const alumnosQueAsistieron = new Set(
       asistenciasDelDia
         .filter(a => a.alumno_id)
@@ -505,17 +505,21 @@ router.get('/ausentes', async (req, res) => {
       });
     }
 
+    const fechaFormateada = formatLocalDate(fechaInicio);
+
     logger.info({ 
-      fecha: fechaInicio.toISOString().split('T')[0], 
+      fecha: fechaFormateada, 
       totalAusentes: ausentes.length,
       alumnos: ausentes.filter(a => a.tipo === 'alumno').length,
-      personal: ausentes.filter(a => a.tipo === 'personal').length
+      personal: ausentes.filter(a => a.tipo === 'personal').length,
+      sinAsistenciasRegistradas: asistenciasDelDia.length === 0
     }, '[OK] Ausentes detectados');
 
     res.json({
-      fecha: fechaInicio.toISOString().split('T')[0],
+      fecha: fechaFormateada,
       total: ausentes.length,
       ausentes,
+      sinAsistenciasRegistradas: asistenciasDelDia.length === 0,
       stats: {
         alumnos: ausentes.filter(a => a.tipo === 'alumno').length,
         personal: ausentes.filter(a => a.tipo === 'personal').length

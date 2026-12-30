@@ -72,9 +72,9 @@ router.post('/reset-factory', async (req, res) => {
 });
 
 /**
- * ─────────────────────────────────────────────────────────
+ * ---------------------------------------------------------
  * RUTAS DE INTEGRIDAD Y DIAGNÓSTICO DE BD
- * ─────────────────────────────────────────────────────────
+ * ---------------------------------------------------------
  */
 
 const DbIntegrityValidator = require('../services/dbIntegrityValidator');

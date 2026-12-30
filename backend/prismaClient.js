@@ -19,8 +19,14 @@ function getDatabaseUrl() {
     url = 'file:./prisma/dev.db';
   }
 
-  // Si es SQLite con ruta relativa, convertir a absoluta basada en __dirname
-  if (url.startsWith('file:') && (url.includes('./') || url.includes('../'))) {
+  // Resolver cualquier ruta SQLite relativa desde la raiz del proyecto.
+  if (url.startsWith('file:')) {
+    const [dbPathPart, ...urlOptions] = url.slice('file:'.length).split('?');
+    const dbPath = dbPathPart.trim();
+    const query = urlOptions.length > 0 ? `?${urlOptions.join('?')}` : '';
+
+    if (!dbPath || path.isAbsolute(dbPath)) return url;
+
     // Si estamos en producción (RESOURCES_PATH definido o app empacada), 
     // pero la URL sigue siendo relativa, algo falló en la transferencia de env vars.
     // IMPORTANTE: En producción NO debemos usar rutas relativas ya que apuntan a Program Files (Read-only)
@@ -28,16 +34,16 @@ function getDatabaseUrl() {
       console.error('[PrismaClient] ERROR: Detectada ruta relativa en PRODUCCIÓN. Forzando AppData.');
       // Intentar recuperar de variable SAE_DATA_DIR pasada por Electron
       const dataDir = process.env.SAE_DATA_DIR || path.join(process.env.APPDATA || '', 'SAE');
-      const absoluteDbPath = path.join(dataDir, 'prisma', 'dev.db').replace(/\\/g, '/');
-      return `file:${absoluteDbPath}`;
+      const dbFileName = path.basename(dbPath) || 'dev.db';
+      const absoluteDbPath = path.join(dataDir, 'prisma', dbFileName).replace(/\\/g, '/');
+      return `file:${absoluteDbPath}${query}`;
     }
 
-    const relativePath = url.replace('file:', '').trim();
     const projectRoot = path.resolve(__dirname, '..');
-    const absoluteDbPath = path.resolve(projectRoot, 'prisma', 'dev.db');
+    const absoluteDbPath = path.resolve(projectRoot, dbPath).replace(/\\/g, '/');
     
     console.log(`[PrismaClient] Corrigiendo ruta relativa a absoluta: ${absoluteDbPath}`);
-    return `file:${absoluteDbPath}`;
+    return `file:${absoluteDbPath}${query}`;
   }
 
   return url;

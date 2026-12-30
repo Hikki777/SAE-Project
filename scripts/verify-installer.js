@@ -21,10 +21,10 @@ console.log('1. Verificando logo del instalador...');
 const logoPath = path.join(projectRoot, 'frontend', 'public', 'logo.ico');
 if (fs.existsSync(logoPath)) {
     const stats = fs.statSync(logoPath);
-    console.log(`   ✓ Logo encontrado: ${(stats.size / 1024).toFixed(2)} KB\n`);
+    console.log(`   [OK] Logo encontrado: ${(stats.size / 1024).toFixed(2)} KB\n`);
     checks.push(true);
 } else {
-    console.log(`   ✗ Logo NO encontrado en: ${logoPath}\n`);
+    console.log(`   [ERROR] Logo NO encontrado en: ${logoPath}\n`);
     checks.push(false);
 }
 
@@ -34,14 +34,14 @@ const nsisPath = path.join(projectRoot, 'build', 'installer.nsh');
 if (fs.existsSync(nsisPath)) {
     const content = fs.readFileSync(nsisPath, 'utf8');
     if (content.includes('customHeader') && content.includes('customInit')) {
-        console.log('   ✓ Script NSIS configurado correctamente\n');
+        console.log('   [OK] Script NSIS configurado correctamente\n');
         checks.push(true);
     } else {
-        console.log('   ✗ Script NSIS incompleto\n');
+        console.log('   [ERROR] Script NSIS incompleto\n');
         checks.push(false);
     }
 } else {
-    console.log(`   ✗ Script NSIS NO encontrado en: ${nsisPath}\n`);
+    console.log(`   [ERROR] Script NSIS NO encontrado en: ${nsisPath}\n`);
     checks.push(false);
 }
 
@@ -56,14 +56,14 @@ if (nsisConfig) {
     const allPresent = requiredFields.every(field => nsisConfig[field]);
     
     if (allPresent) {
-        console.log('   ✓ Configuración NSIS completa\n');
+        console.log('   [OK] Configuración NSIS completa\n');
         checks.push(true);
     } else {
-        console.log('   ✗ Configuración NSIS incompleta\n');
+        console.log('   [ERROR] Configuración NSIS incompleta\n');
         checks.push(false);
     }
 } else {
-    console.log('   ✗ No hay configuración NSIS en package.json\n');
+    console.log('   [ERROR] No hay configuración NSIS en package.json\n');
     checks.push(false);
 }
 
@@ -73,14 +73,14 @@ const prismaClientPath = path.join(projectRoot, 'backend', 'prismaClient.js');
 if (fs.existsSync(prismaClientPath)) {
     const content = fs.readFileSync(prismaClientPath, 'utf8');
     if (content.includes('NODE_ENV') && content.includes('appData')) {
-        console.log('   ✓ Prisma configurado para producción\n');
+        console.log('   [OK] Prisma configurado para producción\n');
         checks.push(true);
     } else {
-        console.log('   ⚠ Prisma podría necesitar configuración adicional\n');
+        console.log('   [WARN] Prisma podría necesitar configuración adicional\n');
         checks.push(false);
     }
 } else {
-    console.log(`   ✗ archivo prismaClient.js NO encontrado\n`);
+    console.log(`   [ERROR] archivo prismaClient.js NO encontrado\n`);
     checks.push(false);
 }
 
@@ -90,14 +90,14 @@ const electronMainPath = path.join(projectRoot, 'electron', 'main.js');
 if (fs.existsSync(electronMainPath)) {
     const content = fs.readFileSync(electronMainPath, 'utf8');
     if (content.includes('app.getPath') && content.includes('NODE_ENV')) {
-        console.log('   ✓ Electron configurado para manejo de entorno\n');
+        console.log('   [OK] Electron configurado para manejo de entorno\n');
         checks.push(true);
     } else {
-        console.log('   ⚠ Electron podría necesitar mejoras\n');
+        console.log('   [WARN] Electron podría necesitar mejoras\n');
         checks.push(false);
     }
 } else {
-    console.log(`   ✗ archivo electron/main.js NO encontrado\n`);
+    console.log(`   [ERROR] archivo electron/main.js NO encontrado\n`);
     checks.push(false);
 }
 
@@ -107,14 +107,14 @@ const distPath = path.join(projectRoot, 'frontend', 'dist');
 if (fs.existsSync(distPath)) {
     const files = fs.readdirSync(distPath);
     if (files.length > 0) {
-        console.log(`   ✓ Frontend compilado (${files.length} archivos)\n`);
+        console.log(`   [OK] Frontend compilado (${files.length} archivos)\n`);
         checks.push(true);
     } else {
-        console.log('   ✗ Carpeta dist está vacía\n');
+        console.log('   [ERROR] Carpeta dist está vacía\n');
         checks.push(false);
     }
 } else {
-    console.log('   ⚠ Frontend aún no ha sido compilado (necesita npm run build:frontend)\n');
+    console.log('   [WARN] Frontend aún no ha sido compilado (necesita npm run build:frontend)\n');
     checks.push(false);
 }
 
@@ -126,14 +126,14 @@ if (extraResources && Array.isArray(extraResources)) {
     const hasSchema = extraResources.some(res => res.from?.includes('schema.prisma'));
     
     if (hasPrisma && hasSchema) {
-        console.log('   ✓ Prisma está incluido en extraResources\n');
+        console.log('   [OK] Prisma está incluido en extraResources\n');
         checks.push(true);
     } else {
-        console.log('   ✗ Prisma NO está correctamente incluido\n');
+        console.log('   [ERROR] Prisma NO está correctamente incluido\n');
         checks.push(false);
     }
 } else {
-    console.log('   ✗ extraResources no configurado\n');
+    console.log('   [ERROR] extraResources no configurado\n');
     checks.push(false);
 }
 
@@ -146,18 +146,18 @@ const percentage = Math.round((passedChecks / totalChecks) * 100);
 console.log(`RESULTADO: ${passedChecks}/${totalChecks} verificaciones pasadas (${percentage}%)\n`);
 
 if (percentage === 100) {
-    console.log('✓ EXCELENTE: Todo está configurado correctamente'.green);
+    console.log('[OK] EXCELENTE: Todo está configurado correctamente'.green);
     console.log('\nPasos siguientes:');
     console.log('1. Ejecuta: npm run build:frontend');
     console.log('2. Ejecuta: npm run dist:win');
     console.log('3. Busca el instalador en la carpeta "release"');
 } else if (percentage >= 80) {
-    console.log('⚠ ADVERTENCIA: Hay algunos problemas menores');
+    console.log('[WARN] ADVERTENCIA: Hay algunos problemas menores');
     console.log('\nRecomendaciones:');
     console.log('1. Revisa las verificaciones que fallaron');
     console.log('2. Completa la configuración antes de generar el instalador');
 } else {
-    console.log('✗ ERROR: Hay problemas significativos');
+    console.log('[ERROR] ERROR: Hay problemas significativos');
     console.log('\nDebes resolver todos los problemas antes de generar el instalador');
 }
 

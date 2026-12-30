@@ -1,6 +1,6 @@
 const jwt = require('jsonwebtoken');
 
-const JWT_SECRET = process.env.JWT_SECRET || 'change_me_in_prod';
+const JWT_SECRET = process.env.JWT_SECRET;
 
 function extractToken(req) {
   const auth = req.headers.authorization || '';
@@ -10,6 +10,10 @@ function extractToken(req) {
 }
 
 function verifyJWT(req, res, next) {
+  if (!JWT_SECRET) {
+    return res.status(503).json({ error: 'Autenticacion no configurada' });
+  }
+
   // Log para depuración de tokens ausentes
   if (!req.headers.authorization) {
     console.warn(`[AUTH] Token ausente en petición: ${req.method} ${req.url}`);
@@ -29,6 +33,10 @@ function verifyJWT(req, res, next) {
 }
 
 function signJWT(user, expiresIn = '8h') {
+  if (!JWT_SECRET) {
+    throw new Error('JWT_SECRET no esta configurado');
+  }
+
   return jwt.sign(
     {
       email: user.email,

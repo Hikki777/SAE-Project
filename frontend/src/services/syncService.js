@@ -1,6 +1,4 @@
 import client from '../api/client';
-import socketService from './socketService';
-import offlineQueueService from './offlineQueue';
 import toast from 'react-hot-toast';
 
 class SyncService {

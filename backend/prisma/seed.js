@@ -8,7 +8,7 @@ const tokenService = require('../services/tokenService');
  */
 
 async function main() {
-  console.log('🌱 Iniciando seed de datos...');
+  console.log('[INFO] Iniciando seed de datos...');
 
   try {
     // Inicializar directorios
@@ -43,7 +43,7 @@ async function main() {
         where: { id: 1 },
         data: { logo_path: savedLogo.relativePath }
       });
-      console.log('🏫 Logo institucional configurado');
+      console.log('[INFO] Logo institucional configurado');
     }
     // Crear algunos alumnos de prueba
     const alumnos = [
@@ -83,7 +83,7 @@ async function main() {
       }
     ];
 
-    console.log('📚 Creando alumnos...');
+    console.log('[INFO] Creando alumnos...');
     for (const alumno of alumnos) {
       const existing = await prisma.alumno.findUnique({
         where: { carnet: alumno.carnet }
@@ -91,7 +91,7 @@ async function main() {
 
       if (!existing) {
         const created = await prisma.alumno.create({ data: alumno });
-        console.log(`  ✓ ${alumno.carnet}: ${alumno.nombres}`);
+        console.log(`  [OK] ${alumno.carnet}: ${alumno.nombres}`);
 
         // Generar QR para alumno
         const token = tokenService.generarToken('alumno', created.id);
@@ -131,7 +131,7 @@ async function main() {
       }
     ];
 
-    console.log('👨‍🏫 Creando docentes...');
+    console.log('[INFO] Creando docentes...');
     for (const p of personal) {
       const existing = await prisma.personal.findUnique({
         where: { carnet: p.carnet }
@@ -139,7 +139,7 @@ async function main() {
 
       if (!existing) {
         const created = await prisma.personal.create({ data: p });
-        console.log(`  ✓ ${p.carnet}: ${p.nombres}`);
+        console.log(`  [OK] ${p.carnet}: ${p.nombres}`);
 
         // Generar QR para personal
         const token = tokenService.generarToken('personal', created.id);
@@ -160,7 +160,7 @@ async function main() {
     }
 
     console.log('\n[OK] Seed completado exitosamente');
-    console.log('\n📝 Instrucciones próximas:');
+    console.log('\n[INFO] Instrucciones próximas:');
     console.log('  1. npm run dev          (iniciar servidor)');
     console.log('  2. npm run prisma:studio  (ver datos)');
     console.log('  3. node test.js         (ejecutar pruebas)');

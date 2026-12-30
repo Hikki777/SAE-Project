@@ -4,7 +4,7 @@ const path = require('path');
 const releaseDir = path.join(__dirname, '../release/win-unpacked/resources');
 const appUnpacked = path.join(releaseDir, 'app.asar.unpacked');
 
-console.log('🔍 Validando Build en:', releaseDir);
+console.log('[INFO] Validando Build en:', releaseDir);
 
 const checks = [
   { name: 'Node.exe externo', path: path.join(releaseDir, 'node.exe') },
@@ -20,16 +20,16 @@ let errors = 0;
 
 checks.forEach(check => {
   if (fs.existsSync(check.path)) {
-    console.log(`✅ [OK] ${check.name}`);
+    console.log(`[OK] [OK] ${check.name}`);
   } else {
-    console.error(`❌ [FAIL] ${check.name} NO ENCONTRADO en: ${check.path}`);
+    console.error(`[ERROR] [FAIL] ${check.name} NO ENCONTRADO en: ${check.path}`);
     errors++;
   }
 });
 
 if (errors === 0) {
-  console.log('\n✨ Build OK! Todos los archivos críticos existen.');
+  console.log('\n[INFO] Build OK! Todos los archivos críticos existen.');
 } else {
-  console.error(`\n🔥 Build INCOMPLETO. Faltan ${errors} archivos críticos.`);
+  console.error(`\n[INFO] Build INCOMPLETO. Faltan ${errors} archivos críticos.`);
   process.exit(1);
 }

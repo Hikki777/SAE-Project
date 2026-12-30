@@ -12,6 +12,7 @@ const loadAppLogo = async () => {
             reader.readAsDataURL(blob);
         });
     } catch (e) {
+        console.warn('[Excel] No se pudo cargar el logo de la aplicacion:', e?.message || e);
         return null;
     }
 };
@@ -69,7 +70,9 @@ export const exportAttendanceExcel = async (apiData) => {
         tl: { col: 0.2, row: 0.2 }, 
         ext: { width: 80, height: 80 } 
       });
-    } catch (e) {}
+    } catch (e) {
+      console.warn('[Excel] No se pudo incrustar el logo institucional:', e?.message || e);
+    }
   }
 
   // Logo App (Derecha, sobre I1-I3 aprox)

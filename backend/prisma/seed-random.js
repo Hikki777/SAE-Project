@@ -28,7 +28,7 @@ function getRandomInt(min, max) {
 const randomId = (len) => [...Array(len)].map(() => Math.random().toString(36)[2]).join('').toUpperCase();
 
 async function main() {
-  console.log('🌱 Generando 10 Alumnos y 10 Personal al azar...');
+  console.log('[INFO] Generando 10 Alumnos y 10 Personal al azar...');
 
   try {
     // Asegurar directorios (handled by service or ignored for quick seed)
@@ -37,7 +37,7 @@ async function main() {
     // Obtener la institucion (asumimos que ya existe por seed anterior, si no, usar default)
     let institucion = await prisma.institucion.findFirst();
     if (!institucion) {
-        console.log('⚠️ No se encontró institución, creando una por defecto...');
+        console.log('[WARN] No se encontró institución, creando una por defecto...');
         const LOGO_BASE64 = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR4nGMAAQAABQABDQottAAAAABJRU5ErkJggg==';
         institucion = await prisma.institucion.upsert({
             where: { id: 1 },
@@ -54,7 +54,7 @@ async function main() {
     }
 
     // --- ALUMNOS ---
-    console.log('📚 Creando Alumnos...');
+    console.log('[INFO] Creando Alumnos...');
     for (let i = 0; i < 10; i++) {
         const carnet = `R-A${Date.now().toString().slice(-4)}${randomId(2)}`;
         const nombres = generateRandomName();
@@ -94,7 +94,7 @@ async function main() {
     }
 
     // --- PERSONAL ---
-    console.log('👨‍🏫 Creando Personal...');
+    console.log('[INFO] Creando Personal...');
     for (let i = 0; i < 10; i++) {
         const carnet = `R-P${Date.now().toString().slice(-4)}${randomId(2)}`;
         const nombres = generateRandomName();
@@ -132,7 +132,7 @@ async function main() {
         }
     }
 
-    console.log('\n✅ [OK] Datos aleatorios generados exitosamente.');
+    console.log('\n[OK] [OK] Datos aleatorios generados exitosamente.');
 
   } catch (error) {
     console.error('[ERROR]', error);

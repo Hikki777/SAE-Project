@@ -22,7 +22,6 @@ import { Card } from './ui/Card';
 import { Button } from './ui/Button';
 
 const currentVersion = __APP_VERSION__;
-const author = "Kevin Pérez (Hikki777)";
 const repo = "Hikki777/SAE-Project";
 
 const AcercaDePanel = () => {

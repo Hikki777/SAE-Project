@@ -38,7 +38,7 @@ describe('GET /api/health', () => {
 
 describe('Rate Limiting', () => {
   test('debe incluir headers de rate limit', async () => {
-    const res = await request(app).get('/api/health');
+    const res = await request(app).get('/api/not-a-real-endpoint');
     
     expect(res.headers).toHaveProperty('ratelimit-limit');
     expect(res.headers).toHaveProperty('ratelimit-remaining');

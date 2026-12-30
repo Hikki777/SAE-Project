@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Clock, UserCheck, UserX, Search, Calendar, TrendingUp, QrCode, Camera, CameraOff, XCircle } from 'lucide-react';
 import toast from 'react-hot-toast';
-import client, { API_URL, BASE_URL } from '../api/client';
+import client, { BASE_URL } from '../api/client';
 import QrScanner from 'qr-scanner';
 import { TableSkeleton } from './LoadingSpinner';
 import ModalSinSalida from './ModalSinSalida';
@@ -14,6 +14,32 @@ import GenderAvatar from './GenderAvatar';
 import soundService from '../services/soundService';
 
 
+
+function getLocalDateString(date = new Date()) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+function calcularAusentesLocales(alumnos = [], docentes = [], asistencias = []) {
+  const alumnosAsistidos = new Set(
+    asistencias.map(a => a.alumno_id).filter(Boolean)
+  );
+  const personalAsistido = new Set(
+    asistencias.map(a => a.personal_id || a.docente_id).filter(Boolean)
+  );
+
+  const alumnosAusentes = alumnos
+    .filter(a => a && a.id && !alumnosAsistidos.has(a.id))
+    .map(a => ({ ...a, personaTipo: 'alumno' }));
+
+  const personalAusente = docentes
+    .filter(d => d && d.id && !personalAsistido.has(d.id))
+    .map(d => ({ ...d, personaTipo: 'personal' }));
+
+  return [...alumnosAusentes, ...personalAusente];
+}
 
 export default function AsistenciasPanel() {
   const navigate = useNavigate();
@@ -168,20 +194,13 @@ export default function AsistenciasPanel() {
       
       // Obtener ausentes del día
       try {
-        const today = new Date();
-        const year = today.getFullYear();
-        const month = String(today.getMonth() + 1).padStart(2, '0');
-        const day = String(today.getDate()).padStart(2, '0');
-        const fechaHoy = `${year}-${month}-${day}`;
-        
-        console.log('🔍 Fetching ausentes para fecha:', fechaHoy);
+        const fechaHoy = getLocalDateString();
         
         const ausentesResponse = await client.get('/asistencias/ausentes', {
           params: { fecha: fechaHoy }
         });
         
         const ausentesData = ausentesResponse.data.ausentes || [];
-        console.log('✅ Ausentes obtenidos:', ausentesData.length, ausentesData);
         setAusentes(ausentesData);
       } catch (err) {
         console.error('❌ Error fetching ausentes:', err);
@@ -278,7 +297,7 @@ export default function AsistenciasPanel() {
     fetchDocentes();
     // Obtener excusas del día
     import('../api/excusas').then(({ excusasAPI }) => {
-      excusasAPI.list({ fecha: new Date().toISOString().slice(0, 10) })
+      excusasAPI.list({ fecha: getLocalDateString() })
         .then(res => setExcusas(res.data.excusas || []))
         .catch(() => setExcusas([]));
     });
@@ -330,7 +349,7 @@ export default function AsistenciasPanel() {
           let fechaInternet;
           if (fechaIso) {
             // Normalizar: Si no termina en Z ni tiene offset (+/-), forzar Z para que sea UTC
-            const normalizedIso = (fechaIso.includes('Z') || /[\+\-]\d{2}:\d{2}$/.test(fechaIso)) 
+            const normalizedIso = (fechaIso.includes('Z') || /[+-]\d{2}:\d{2}$/.test(fechaIso))
               ? fechaIso 
               : fechaIso + 'Z';
             fechaInternet = new Date(normalizedIso);
@@ -416,8 +435,10 @@ export default function AsistenciasPanel() {
 
   const handleFinalizarTomaAsistencias = async () => {
     try {
-      // Llamar al endpoint para detectar ausentes
-      const response = await client.get('/asistencias/ausentes');
+      // Llamar al endpoint para detectar ausentes con la fecha local actual
+      const response = await client.get('/asistencias/ausentes', {
+        params: { fecha: getLocalDateString() }
+      });
       const { ausentes, total } = response.data;
 
       if (total === 0) {
@@ -1067,19 +1088,7 @@ export default function AsistenciasPanel() {
           <StatCard
             icon={<UserX />}
             title="Ausentes"
-            value={(() => {
-              // Calcular ausentes correctamente
-              if (asistenciasHoy.length === 0) return 0;
-              
-              const asistidos = new Set([
-                ...asistenciasHoy.map(a => a.alumno_id),
-                ...asistenciasHoy.map(a => a.docente_id),
-                ...asistenciasHoy.map(a => a.personal_id)
-              ]);
-              const totalPersonas = [...alumnos, ...docentes].filter(p => p.id).length;
-              const ausentes = [...alumnos, ...docentes].filter(p => !asistidos.has(p.id)).length;
-              return ausentes;
-            })()}
+            value={calcularAusentesLocales(alumnos, docentes, asistenciasHoy).length}
             color="bg-gray-500 text-white"
           />
         </div>
@@ -1181,7 +1190,7 @@ export default function AsistenciasPanel() {
           
           {/* Texto de ayuda opcional debajo del video */}
           <p className="text-center text-xs text-gray-400 dark:text-gray-500 mt-3">
-            {scannerActive ? 'Coloca el código QR dentro del marco' : 'Presiona \"Activar\" para iniciar el escaneo'}
+            {scannerActive ? 'Coloca el código QR dentro del marco' : 'Presiona "Activar" para iniciar el escaneo'}
           </p>
 
         </motion.div>
@@ -1359,8 +1368,7 @@ export default function AsistenciasPanel() {
           </h3>
           <div className="flex gap-2 items-center">
             {/* Toggle para mostrar ausentes */}
-            {true && (
-              <button
+            <button
                 onClick={() => setMostrarAusentes(!mostrarAusentes)}
                 className={`text-sm px-3 py-1.5 rounded-lg font-medium transition ${
                   mostrarAusentes
@@ -1369,8 +1377,7 @@ export default function AsistenciasPanel() {
                 }`}
               >
                 {mostrarAusentes ? '✓ Mostrando Ausentes' : 'Mostrar Ausentes'}
-              </button>
-            )}
+            </button>
             <button
               onClick={fetchAsistenciasHoy}
               className="text-blue-600 hover:text-blue-800 text-sm font-medium"
@@ -1490,23 +1497,17 @@ export default function AsistenciasPanel() {
                     );
                   })}
                 
-                  {/* Ausentes - Solo mostrar si hay asistencias Y toggle activado */}
+                  {/* Ausentes - Solo mostrar si toggle activado */}
                   {mostrarAusentes && (() => {
-                    // Calcular ausentes
-                    const asistidosIds = new Set([
-                      ...asistenciasHoy.map(a => a.alumno_id),
-                      ...asistenciasHoy.map(a => a.personal_id)
-                    ]);
-                    const todos = [...alumnos, ...docentes];
-                    const ausentes = todos.filter(p => p && p.id && !asistidosIds.has(p.id));
+                    const ausentesLista = calcularAusentesLocales(alumnos, docentes, asistenciasHoy);
 
-                    return ausentes.map((persona) => {
-                      const esAlumno = alumnos.some(a => a.id === persona.id);
+                    return ausentesLista.map((persona) => {
+                      const esAlumno = persona.personaTipo === 'alumno';
                       const capitalize = (str) => str ? str.charAt(0).toUpperCase() + str.slice(1).toLowerCase() : '-';
 
                       return (
                         <motion.tr
-                          key={`ausente-${persona.id}`}
+                          key={`ausente-${persona.personaTipo}-${persona.id}`}
                           initial={{ opacity: 0 }}
                           animate={{ opacity: 1 }}
                           className="border-b dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition bg-red-50/30 dark:bg-red-900/10"
@@ -1800,15 +1801,9 @@ export default function AsistenciasPanel() {
                   </thead>
                   <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
                     {(() => {
-                        const asistidosIds = new Set([
-                          ...asistenciasHoy.map(a => a.alumno_id),
-                          ...asistenciasHoy.map(a => a.docente_id),
-                          ...asistenciasHoy.map(a => a.personal_id)
-                        ]);
-                        const todos = [...alumnos, ...docentes];
-                        const ausentes = todos.filter(p => !asistidosIds.has(p.id));
-                        
-                        if (ausentes.length === 0) {
+                        const ausentesLista = calcularAusentesLocales(alumnos, docentes, asistenciasHoy);
+
+                        if (ausentesLista.length === 0) {
                           return (
                             <tr>
                               <td colSpan="3" className="px-6 py-8 text-center text-gray-500 dark:text-gray-400">
@@ -1819,8 +1814,8 @@ export default function AsistenciasPanel() {
                           );
                         }
 
-                        return ausentes.map((persona) => (
-                          <tr key={persona.id} className="hover:bg-gray-50 dark:hover:bg-gray-700/50">
+                        return ausentesLista.map((persona) => (
+                          <tr key={`${persona.personaTipo}-${persona.id}`} className="hover:bg-gray-50 dark:hover:bg-gray-700/50">
                             <td className="px-6 py-4 whitespace-nowrap">
                               <div className="font-medium text-gray-900 dark:text-gray-100">
                                 {persona.nombres} {persona.apellidos}

@@ -8,7 +8,7 @@ import { BASE_URL } from '../api/client';
  * Cargar imagen desde URL y convertir a Base64
  */
 const loadImageBase64 = async (src) => {
-  return new Promise((resolve, reject) => {
+  return new Promise((resolve) => {
     const img = new Image();
     img.crossOrigin = 'Anonymous';
     img.src = src;
@@ -66,20 +66,20 @@ export const generatePDF = async (data) => {
     // En Electron/Vite, /logo.png suele estar en la raíz de los assets servidos
     const appLogoUrl = `/logo.png`; 
     await loadImageBase64(appLogoUrl);
-  } catch (e) {}
+  } catch (e) { console.warn('[ReportGenerator] App logo preload error:', e?.message || e); }
 
   try {
     const imgApp = new Image();
     imgApp.src = `/logo.png`;
     doc.addImage(imgApp, 'PNG', 170, 15, 25, 25);
-  } catch (e) {}
+  } catch (e) { console.warn('[ReportGenerator] App logo addImage error:', e?.message || e); }
 
   if (institucion?.logo_base64) {
     try {
       let logoData = institucion.logo_base64;
       if (!logoData.startsWith('data:image')) logoData = `data:image/png;base64,${logoData}`;
       doc.addImage(logoData, 'PNG', 15, 15, 25, 25);
-    } catch (e) {}
+    } catch (e) { console.warn('[ReportGenerator] Logo error:', e?.message || e); }
   }
 
   doc.setFontSize(16);
@@ -183,7 +183,7 @@ export const generatePDF = async (data) => {
  * REPORTE EXCEL DE ASISTENCIAS
  */
 export const generateExcel = async (data) => {
-  const { asistencias, ausentes = [], institucion, stats, filtrosGenerated } = data;
+  const { asistencias, ausentes = [], institucion, filtrosGenerated } = data;
   const workbook = new ExcelJS.Workbook();
   const sheet = workbook.addWorksheet('Asistencias');
 
@@ -191,7 +191,7 @@ export const generateExcel = async (data) => {
     try {
       const imageId = workbook.addImage({ base64: institucion.logo_base64, extension: 'png' });
       sheet.addImage(imageId, { tl: { col: 0, row: 0 }, ext: { width: 80, height: 80 } });
-    } catch (e) {}
+    } catch (e) { console.warn('[ReportGenerator] Logo error:', e?.message || e); }
   }
 
   sheet.mergeCells('C1:G1');
@@ -322,7 +322,7 @@ export const generateJustificacionesPDF = async (data) => {
     const imgApp = new Image();
     imgApp.src = `./logo.png`;
     doc.addImage(imgApp, 'PNG', 170, 15, 25, 25);
-  } catch (e) {}
+  } catch (e) { console.warn('[ReportGenerator] App logo error:', e?.message || e); }
 
   // Cargar logo de la institución
   if (institucion && !institucion.logo_base64 && institucion.logo_path) {
@@ -330,7 +330,7 @@ export const generateJustificacionesPDF = async (data) => {
       const logoUrl = `${BASE_URL}/api/uploads/${institucion.logo_path}`;
       const base64 = await loadImageBase64(logoUrl);
       if (base64) institucion.logo_base64 = base64;
-    } catch (e) {}
+    } catch (e) { console.warn('[ReportGenerator] Logo error:', e?.message || e); }
   }
 
   if (institucion?.logo_base64) {
@@ -338,7 +338,7 @@ export const generateJustificacionesPDF = async (data) => {
       let logoData = institucion.logo_base64;
       if (!logoData.startsWith('data:image')) logoData = `data:image/png;base64,${logoData}`;
       doc.addImage(logoData, 'PNG', 15, 15, 25, 25);
-    } catch (e) {}
+    } catch (e) { console.warn('[ReportGenerator] Logo error:', e?.message || e); }
   }
   
   doc.setFontSize(16);
@@ -402,7 +402,7 @@ export const generateJustificacionesPDF = async (data) => {
  * REPORTE EXCEL DE JUSTIFICACIONES
  */
 export const generateJustificacionesExcel = async (data) => {
-  const { excusas, institucion, stats, filtrosGenerated } = data;
+  const { excusas, institucion } = data;
   const workbook = new ExcelJS.Workbook();
   const sheet = workbook.addWorksheet('Justificaciones');
 
@@ -412,7 +412,7 @@ export const generateJustificacionesExcel = async (data) => {
       const logoUrl = `${BASE_URL}/api/uploads/${institucion.logo_path}`;
       const base64 = await loadImageBase64(logoUrl);
       if (base64) institucion.logo_base64 = base64;
-    } catch (e) {}
+    } catch (e) { console.warn('[ReportGenerator] Logo error:', e?.message || e); }
   }
 
   sheet.mergeCells('A1:G1');
@@ -424,7 +424,7 @@ export const generateJustificacionesExcel = async (data) => {
     try {
       const imageId = workbook.addImage({ base64: institucion.logo_base64, extension: 'png' });
       sheet.addImage(imageId, { tl: { col: 0, row: 0 }, ext: { width: 80, height: 80 } });
-    } catch (e) {}
+    } catch (e) { console.warn('[ReportGenerator] Logo error:', e?.message || e); }
   }
 
   if (institucion?.direccion || institucion?.telefono || institucion?.email) {

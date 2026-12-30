@@ -173,7 +173,7 @@ const MigrationManager = {
           }
           throw new Error('BD en estado inconsistente antes de migración');
         }
-        logger.info('✓ Integridad validada');
+        logger.info('[OK] Integridad validada');
       }
 
       // 2. Crear backup de versión actual
@@ -212,9 +212,9 @@ const MigrationManager = {
           });
 
           result.appliedMigrations.push(version);
-          logger.info({ version }, `✓ Migración ${version} completada`);
+          logger.info({ version }, `[OK] Migración ${version} completada`);
         } catch (error) {
-          logger.error({ version, error: error.message }, `✗ Error en migración ${version}`);
+          logger.error({ version, error: error.message }, `[ERROR] Error en migración ${version}`);
           result.errors.push(`Migración ${version}: ${error.message}`);
 
           // Rollback si está habilitado
@@ -222,10 +222,10 @@ const MigrationManager = {
             logger.warn('Iniciando rollback automático...');
             try {
               const rolledBackVersion = await this.restoreMigrationBackup(result.backupPath);
-              logger.info({ restored: rolledBackVersion }, '✓ Rollback exitoso');
+              logger.info({ restored: rolledBackVersion }, '[OK] Rollback exitoso');
               result.errors.push(`Rollback a versión ${rolledBackVersion}`);
             } catch (rollbackError) {
-              logger.error({ error: rollbackError.message }, '✗ Error en rollback');
+              logger.error({ error: rollbackError.message }, '[ERROR] Error en rollback');
               result.errors.push(`Error crítico en rollback: ${rollbackError.message}`);
             }
           }
@@ -243,7 +243,7 @@ const MigrationManager = {
           result.errors.push('Validación final de integridad falló');
           throw new Error('BD inconsistente después de migraciones');
         }
-        logger.info('✓ Integridad final validada');
+        logger.info('[OK] Integridad final validada');
       }
 
       result.success = true;
@@ -255,7 +255,7 @@ const MigrationManager = {
           migrations: result.appliedMigrations,
           duration: `${result.duration}ms`
         },
-        '✓ Migraciones completadas exitosamente'
+        '[OK] Migraciones completadas exitosamente'
       );
 
       return result;
@@ -268,7 +268,7 @@ const MigrationManager = {
           migrations: result.appliedMigrations,
           errors: result.errors
         },
-        '✗ Error en ejecución de migraciones'
+        '[ERROR] Error en ejecución de migraciones'
       );
       return result;
     }

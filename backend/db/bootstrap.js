@@ -25,9 +25,9 @@ function log(msg, type = 'info') {
   console.log(`${prefix} ${msg}`);
 }
 
-// ─────────────────────────────────────────────────────────────
+// -------------------------------------------------------------
 // MOTOR DE MIGRACIONES NATIVO (Electron / Sin Prisma CLI)
-// ─────────────────────────────────────────────────────────────
+// -------------------------------------------------------------
 
 /**
  * Asegura que la tabla de control _prisma_migrations existe.
@@ -254,9 +254,9 @@ async function runNativeMigrations(prisma) {
   return true;
 }
 
-// ─────────────────────────────────────────────────────────────
+// -------------------------------------------------------------
 // REPARACIÓN DE COLUMNAS (Fallback / Compatibilidad)
-// ─────────────────────────────────────────────────────────────
+// -------------------------------------------------------------
 
 async function repairTable(prisma, tableName, columns) {
   try {
@@ -312,15 +312,15 @@ async function repairCreateTable(prisma, tableName, createSQL) {
 // ============================================================================
 
 async function runEsquemaRepairs(prisma) {
-  // ╔══════════════════════════════════════════════════════════════════╗
-  // ║  AVISO: COMPATIBILIDAD LEGACY - ÚLTIMA VERSIÓN CON SOPORTE      ║
-  // ║  Esta función existe para migrar BDs creadas antes de v1.1.7.   ║
-  // ║  A partir de v1.2.0 se eliminarán estas reparaciones.           ║
-  // ║  Si tu BD ya fue creada con v1.1.7+, este bloque no hace nada.  ║
-  // ╚══════════════════════════════════════════════════════════════════╝
+  // +==================================================================+
+  // |  AVISO: COMPATIBILIDAD LEGACY - ÚLTIMA VERSIÓN CON SOPORTE      |
+  // |  Esta función existe para migrar BDs creadas antes de v1.1.7.   |
+  // |  A partir de v1.2.0 se eliminarán estas reparaciones.           |
+  // |  Si tu BD ya fue creada con v1.1.7+, este bloque no hace nada.  |
+  // +==================================================================+
   log('Ejecutando reparaciones de esquema previas (compatibilidad legacy v1.0.x - v1.1.6)...', 'warn');
   log('NOTA: Esta es la ultima version que soporta BDs anteriores a v1.1.7. En v1.2.0 este bloque sera eliminado.', 'warn');
-  // ── Tablas existentes: añadir columnas faltantes ──
+  // -- Tablas existentes: añadir columnas faltantes --
   await repairTable(prisma, 'institucion', [
     { name: 'horario_salida',          type: 'TEXT' },
     { name: 'direccion',               type: 'TEXT' },
@@ -347,7 +347,8 @@ async function runEsquemaRepairs(prisma) {
     { name: 'nivel_actual',    type: 'TEXT' },
     { name: 'motivo_baja',     type: 'TEXT' },
     { name: 'fecha_baja',      type: 'DATETIME' },
-    { name: 'foto_path',       type: 'TEXT' }
+    { name: 'foto_path',       type: 'TEXT' },
+    { name: 'fecha_nacimiento', type: 'DATETIME' }
   ]);
 
   await repairTable(prisma, 'personal', [
@@ -355,7 +356,8 @@ async function runEsquemaRepairs(prisma) {
     { name: 'cargo',      type: 'TEXT' },
     { name: 'grado_guia', type: 'TEXT' },
     { name: 'foto_path',  type: 'TEXT' },
-    { name: 'curso',      type: 'TEXT' }
+    { name: 'curso',      type: 'TEXT' },
+    { name: 'fecha_nacimiento', type: 'DATETIME' }
   ]);
 
   await repairTable(prisma, 'usuarios', [
@@ -372,7 +374,7 @@ async function runEsquemaRepairs(prisma) {
     { name: 'vigente',  type: 'BOOLEAN DEFAULT 1' }
   ]);
 
-  // ── Tablas nuevas: crear si no existen ──
+  // -- Tablas nuevas: crear si no existen --
   await repairCreateTable(prisma, 'excusas', `
     CREATE TABLE IF NOT EXISTS "excusas" (
       "id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
@@ -425,14 +427,14 @@ async function runEsquemaRepairs(prisma) {
   log('Reparaciones de esquema completadas.', 'success');
 }
 
-// ─────────────────────────────────────────────────────────────
+// -------------------------------------------------------------
 // ENTRADA PRINCIPAL
-// ─────────────────────────────────────────────────────────────
+// -------------------------------------------------------------
 
 async function initializeDatabase() {
   const prisma = require('../prismaClient');
 
-  // ── MODO PRODUCCIÓN (ELECTRON) ──────────────────────────────
+  // -- MODO PRODUCCIÓN (ELECTRON) ------------------------------
   if (isElectron) {
     log('Iniciando verificación de esquema (Modo Producción)...', 'info');
 
@@ -455,7 +457,7 @@ async function initializeDatabase() {
     return true;
   }
 
-  // ── MODO DESARROLLO ─────────────────────────────────────────
+  // -- MODO DESARROLLO -----------------------------------------
   if (isDev) {
     try {
       const projectRoot = path.resolve(__dirname, '..', '..');

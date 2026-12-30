@@ -292,11 +292,11 @@ async function startElectronDev() {
     }
     
     setTimeout(() => {
-      log('[ELECTRON DEV] ✓ Aplicación cerrada', colors.green);
+      log('[ELECTRON DEV] [OK] Aplicación cerrada', colors.green);
       log('[ELECTRON DEV] Limpiando puertos...', colors.yellow);
       
       Promise.all([killPort(5000), killPort(5173)]).then(() => {
-        log('[ELECTRON DEV] ✓ Puertos limpios', colors.green);
+        log('[ELECTRON DEV] [OK] Puertos limpios', colors.green);
         process.exit(0);
       });
     }, 1000);

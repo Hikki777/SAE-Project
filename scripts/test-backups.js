@@ -18,7 +18,7 @@ const TEST_TIMEOUT = 60000; // 60 segundos
 
 async function runTests() {
   console.log('\n' + '='.repeat(60));
-  console.log('🧪 PRUEBA DE BACKUPS Y RESTAURACIÓN');
+  console.log('[INFO] PRUEBA DE BACKUPS Y RESTAURACIÓN');
   console.log('='.repeat(60) + '\n');
 
   let testsPassed = 0;
@@ -49,13 +49,13 @@ async function runTests() {
       throw new Error('Backup no tiene estructura esperada');
     }
 
-    console.log(`   ✅ Backup creado correctamente`);
-    console.log(`   📁 Ubicación: ${backupPath}`);
-    console.log(`   📊 Tamaño: ${(stats.size / 1024).toFixed(2)} KB\n`);
+    console.log(`   [OK] Backup creado correctamente`);
+    console.log(`   [INFO] Ubicación: ${backupPath}`);
+    console.log(`   [INFO] Tamaño: ${(stats.size / 1024).toFixed(2)} KB\n`);
     testsPassed++;
 
   } catch (error) {
-    console.log(`   ❌ FALLÓ: ${error.message}\n`);
+    console.log(`   [ERROR] FALLÓ: ${error.message}\n`);
     testsFailed++;
     return printResults(testsPassed, testsFailed);
   }
@@ -79,14 +79,14 @@ async function runTests() {
       throw new Error('Contenido encriptado vacío');
     }
 
-    console.log(`   ✅ Estructura del backup válida`);
-    console.log(`   📌 Versión: ${backupData.version}`);
-    console.log(`   🕐 Timestamp: ${backupData.timestamp}`);
-    console.log(`   📊 Tamaño original: ${(backupData.size / 1024 / 1024).toFixed(2)} MB\n`);
+    console.log(`   [OK] Estructura del backup válida`);
+    console.log(`   [INFO] Versión: ${backupData.version}`);
+    console.log(`   [INFO] Timestamp: ${backupData.timestamp}`);
+    console.log(`   [INFO] Tamaño original: ${(backupData.size / 1024 / 1024).toFixed(2)} MB\n`);
     testsPassed++;
 
   } catch (error) {
-    console.log(`   ❌ FALLÓ: ${error.message}\n`);
+    console.log(`   [ERROR] FALLÓ: ${error.message}\n`);
     testsFailed++;
     return printResults(testsPassed, testsFailed);
   }
@@ -110,21 +110,21 @@ async function runTests() {
     }
   }
 
-  console.log(`   ✅ Snapshot guardado`);
-  console.log(`   📄 BD existe: ${snapshotBefore.dbExists}`);
-  console.log(`   📂 Uploads existe: ${snapshotBefore.uploadsExists}`);
-  console.log(`   📊 Archivos en uploads: ${snapshotBefore.uploadCount}\n`);
+  console.log(`   [OK] Snapshot guardado`);
+  console.log(`   [INFO] BD existe: ${snapshotBefore.dbExists}`);
+  console.log(`   [INFO] Uploads existe: ${snapshotBefore.uploadsExists}`);
+  console.log(`   [INFO] Archivos en uploads: ${snapshotBefore.uploadCount}\n`);
   testsPassed++;
 
   // Test 4: Restaurar backup
   console.log('Test 4️⃣: Restaurar desde backup...');
   try {
     await restoreSystemBackup(backupPath, TEST_PASSWORD);
-    console.log(`   ✅ Restauración completada\n`);
+    console.log(`   [OK] Restauración completada\n`);
     testsPassed++;
 
   } catch (error) {
-    console.log(`   ❌ FALLÓ: ${error.message}\n`);
+    console.log(`   [ERROR] FALLÓ: ${error.message}\n`);
     testsFailed++;
     return printResults(testsPassed, testsFailed);
   }
@@ -133,7 +133,7 @@ async function runTests() {
   console.log('Test 5️⃣: Verificar que contraseña incorrecta falla...');
   try {
     await restoreSystemBackup(backupPath, 'wrong-password');
-    console.log(`   ❌ FALLÓ: Debería haber rechazado contraseña incorrecta\n`);
+    console.log(`   [ERROR] FALLÓ: Debería haber rechazado contraseña incorrecta\n`);
     testsFailed++;
 
   } catch (error) {
@@ -145,10 +145,10 @@ async function runTests() {
         error.message.includes('corrupto') ||
         error.message.includes('Malformed') ||
         error.message.includes('desencriptando')) {
-      console.log(`   ✅ Correctamente rechazó contraseña incorrecta\n`);
+      console.log(`   [OK] Correctamente rechazó contraseña incorrecta\n`);
       testsPassed++;
     } else {
-      console.log(`   ❌ Error inesperado: ${error.message}\n`);
+      console.log(`   [ERROR] Error inesperado: ${error.message}\n`);
       testsFailed++;
     }
   }
@@ -159,17 +159,17 @@ async function runTests() {
   try {
     fs.writeFileSync(fakeBackupPath, 'esto no es un backup válido');
     await restoreSystemBackup(fakeBackupPath, TEST_PASSWORD);
-    console.log(`   ❌ FALLÓ: Debería haber rechazado backup inválido\n`);
+    console.log(`   [ERROR] FALLÓ: Debería haber rechazado backup inválido\n`);
     testsFailed++;
     fs.unlinkSync(fakeBackupPath);
 
   } catch (error) {
     if (error.message.includes('corrupto') || error.message.includes('inválido')) {
-      console.log(`   ✅ Correctamente detectó backup inválido\n`);
+      console.log(`   [OK] Correctamente detectó backup inválido\n`);
       testsPassed++;
       if (fs.existsSync(fakeBackupPath)) fs.unlinkSync(fakeBackupPath);
     } else {
-      console.log(`   ❌ Error inesperado: ${error.message}\n`);
+      console.log(`   [ERROR] Error inesperado: ${error.message}\n`);
       testsFailed++;
       if (fs.existsSync(fakeBackupPath)) fs.unlinkSync(fakeBackupPath);
     }
@@ -180,11 +180,11 @@ async function runTests() {
   try {
     if (fs.existsSync(backupPath)) {
       fs.unlinkSync(backupPath);
-      console.log(`   ✅ Backup de prueba eliminado\n`);
+      console.log(`   [OK] Backup de prueba eliminado\n`);
     }
     testsPassed++;
   } catch (error) {
-    console.log(`   ⚠️  No se pudo eliminar: ${error.message}\n`);
+    console.log(`   [WARN]  No se pudo eliminar: ${error.message}\n`);
     testsPassed++; // No es crítico
   }
 
@@ -213,25 +213,25 @@ function printResults(passed, failed) {
   const percentage = total === 0 ? 0 : Math.round((passed / total) * 100);
 
   console.log('='.repeat(60));
-  console.log('📊 RESULTADOS');
+  console.log('[INFO] RESULTADOS');
   console.log('='.repeat(60));
-  console.log(`✅ Pasadas:  ${passed}`);
-  console.log(`❌ Fallidas: ${failed}`);
-  console.log(`📈 Éxito:    ${percentage}%`);
+  console.log(`[OK] Pasadas:  ${passed}`);
+  console.log(`[ERROR] Fallidas: ${failed}`);
+  console.log(`[INFO] Éxito:    ${percentage}%`);
   console.log('='.repeat(60) + '\n');
 
   if (failed === 0) {
-    console.log('🎉 ¡Todos los tests pasaron!');
+    console.log('[INFO] ¡Todos los tests pasaron!');
     console.log('   Backups y restauración están funcionando correctamente.\n');
     process.exit(0);
   } else {
-    console.log('⚠️  Hay tests fallidos. Revisa los errores arriba.\n');
+    console.log('[WARN]  Hay tests fallidos. Revisa los errores arriba.\n');
     process.exit(1);
   }
 }
 
 // Ejecutar tests
 runTests().catch(error => {
-  console.error('\n❌ Error no capturado:', error);
+  console.error('\n[ERROR] Error no capturado:', error);
   process.exit(1);
 });

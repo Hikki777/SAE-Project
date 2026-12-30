@@ -7,6 +7,13 @@ const { logger } = require('../utils/logger'); // Ensure logger is imported if u
 // Todas las rutas requieren autenticación
 router.use(verifyJWT);
 
+function formatLocalDate(date) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
 /**
  * GET /api/dashboard/stats
  * Obtiene estadísticas completas para el dashboard
@@ -117,6 +124,7 @@ router.get('/stats', async (req, res) => {
 
 
     const personal = personalData.length;
+    const personalActivos = personalActivo.length;
 
     // Obtener asistencias del día
     const hoy = new Date();
@@ -180,29 +188,10 @@ router.get('/stats', async (req, res) => {
       }).length;
       
       tendenciaSemanal.push({
-        fecha: fecha.toISOString().split('T')[0],
+        fecha: formatLocalDate(fecha),
         asistencias: count
       });
     }
-
-    // Tasa de asistencia promedio (últimos 30 días)
-    const hace30Dias = new Date();
-    hace30Dias.setDate(hace30Dias.getDate() - 30);
-    
-    const asistencias30Dias = await prisma.asistencia.count({
-      where: {
-        timestamp: {
-          gte: hace30Dias
-        },
-        tipo_evento: 'entrada'
-      }
-    });
-
-    const diasHabiles = 22; // Aproximado
-    const alumnosActivos = totales.activos;
-    const tasaAsistencia = alumnosActivos > 0 
-      ? ((asistencias30Dias / (alumnosActivos * diasHabiles)) * 100).toFixed(1)
-      : 0;
 
     res.json({
       porNivel,
@@ -210,6 +199,7 @@ router.get('/stats', async (req, res) => {
       porSexo,
       totales,
       personal,
+      personalActivos,
       personalPorSexo,
       personalPorCargo,
       personalPorJornada,
@@ -217,8 +207,7 @@ router.get('/stats', async (req, res) => {
       asistenciasHoy,
       qrsGenerados,
       excusasPendientes,
-      tendenciaSemanal,
-      tasaAsistencia: parseFloat(tasaAsistencia)
+      tendenciaSemanal
     });
 
   } catch (error) {
@@ -295,13 +284,13 @@ router.get('/hoy', async (req, res) => {
     const manana = new Date(hoy);
     manana.setDate(manana.getDate() + 1);
 
-    // ── Totales activos ──────────────────────────────────────────
+    // -- Totales activos ------------------------------------------
     const [totalAlumnos, totalPersonal] = await Promise.all([
       prisma.alumno.count({ where: { estado: 'activo' } }),
       prisma.personal.count({ where: { estado: 'activo' } }),
     ]);
 
-    // ── Asistencias del día ──────────────────────────────────────
+    // -- Asistencias del día --------------------------------------
     const asistenciasHoy = await prisma.asistencia.findMany({
       where: { timestamp: { gte: hoy, lt: manana } },
       orderBy: { timestamp: 'desc' },
@@ -315,7 +304,7 @@ router.get('/hoy', async (req, res) => {
       }
     });
 
-    // ── Cálculo Alumnos ──────────────────────────────────────────
+    // -- Cálculo Alumnos ------------------------------------------
     const entradasAlumnos  = asistenciasHoy.filter(a => a.tipo_evento === 'entrada' && a.alumno_id);
     const salidasAlumnos   = asistenciasHoy.filter(a => a.tipo_evento === 'salida'  && a.alumno_id);
 
@@ -329,7 +318,7 @@ router.get('/hoy', async (req, res) => {
     const alumnosPresentes = alumnosPresentesSet.size;
     const alumnosAusentes  = Math.max(0, totalAlumnos - alumnosPresentes);
 
-    // ── Cálculo Personal ─────────────────────────────────────────
+    // -- Cálculo Personal -----------------------------------------
     const entradasPersonal = asistenciasHoy.filter(a => a.tipo_evento === 'entrada' && a.personal_id);
     const salidasPersonal  = asistenciasHoy.filter(a => a.tipo_evento === 'salida'  && a.personal_id);
 
@@ -340,7 +329,7 @@ router.get('/hoy', async (req, res) => {
     const personalPresente = personalPresenteSet.size;
     const personalAusente  = Math.max(0, totalPersonal - personalPresente);
 
-    // ── Feed: últimas 10 asistencias ─────────────────────────────
+    // -- Feed: últimas 10 asistencias -----------------------------
     const feed = asistenciasHoy.slice(0, 10).map(a => {
       const p = a.alumno || a.personal;
       return {
@@ -362,7 +351,7 @@ router.get('/hoy', async (req, res) => {
     });
 
     res.json({
-      fecha: hoy.toISOString().split('T')[0],
+      fecha: formatLocalDate(hoy),
       alumnos: {
         total:     totalAlumnos,
         presentes: alumnosPresentes,

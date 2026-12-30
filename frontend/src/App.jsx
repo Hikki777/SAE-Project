@@ -43,7 +43,6 @@ import LoginPage from "./pages/LoginPage";
 import client, { API_URL, BASE_URL } from "./api/client";
 import offlineQueueService from "./services/offlineQueue";
 import notificationService from "./services/notificationService";
-import syncService from "./services/syncService";
 import soundService from "./services/soundService";
 import socketService from "./services/socketService";
 import { Toaster, toast } from "react-hot-toast";
@@ -339,12 +338,6 @@ function App() {
     );
   }
 
-  const logoUrl = institucion?.logo_path?.startsWith("http")
-    ? institucion.logo_path
-    : institucion?.logo_path
-      ? `${BASE_URL}/api/uploads/${institucion.logo_path}`
-      : null;
-
   return (
     <ErrorBoundary fallbackMessage="Ha ocurrido un error en la aplicación. Por favor, recarga la página.">
       <Router>
@@ -552,7 +545,7 @@ function App() {
                       <SetupWizard onComplete={async () => {
                         // Notificar a Electron (si está disponible) que el setup fue completado
                         if (window.electronAPI?.completeSetup) {
-                          try { await window.electronAPI.completeSetup(); } catch (_) {}
+                          try { await window.electronAPI.completeSetup(); } catch (err) { console.warn('[App] completeSetup IPC fallo:', err?.message || err); }
                         }
                         setIsInitialized(true);
                       }} />

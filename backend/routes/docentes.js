@@ -282,7 +282,7 @@ router.delete('/:id', invalidateCacheMiddleware('/api/docentes'), async (req, re
       return res.status(404).json({ error: 'Docente no encontrado' });
     }
 
-    // ─── Validación Referencial ───────────────────────────────────────────
+    // --- Validación Referencial -------------------------------------------
     // Verificar si el personal tiene registros de asistencia asociados.
     // Si los tiene, impedir el borrado para preservar la integridad de los datos.
     const [asistenciasCount, excusasCount] = await Promise.all([
@@ -302,7 +302,7 @@ router.delete('/:id', invalidateCacheMiddleware('/api/docentes'), async (req, re
         conteos: { asistencias: asistenciasCount, excusas: excusasCount }
       });
     }
-    // ─────────────────────────────────────────────────────────────────────
+    // ---------------------------------------------------------------------
 
     await prisma.personal.delete({
       where: { id: docenteId }

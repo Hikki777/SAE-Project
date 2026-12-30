@@ -4,7 +4,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   // Versión de Electron y de la app
   getVersion: () => process.versions.electron,
 
-  // ─── Setup Wizard ───────────────────────────────────────────────
+  // --- Setup Wizard -----------------------------------------------
   // Consultar si el SetupWizard debe mostrarse (primera ejecución)
   shouldShowSetup: () => ipcRenderer.invoke('setup:should-show'),
 

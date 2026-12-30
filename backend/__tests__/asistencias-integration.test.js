@@ -27,7 +27,7 @@ describe('Asistencias API Integration Tests', () => {
 
   beforeAll(async () => {
     // Crear usuario admin para tests
-    const bcrypt = require('bcrypt');
+    const bcrypt = require('bcryptjs');
     const hash = await bcrypt.hash('testpass123', 10);
     
     const admin = await prisma.usuario.upsert({
@@ -249,6 +249,63 @@ describe('Asistencias API Integration Tests', () => {
       response.body.asistencias.forEach(a => {
         expect(a.tipo_evento).toBe('entrada');
       });
+    });
+  });
+
+  describe('GET /api/asistencias/ausentes', () => {
+    it('debe detectar ausentes aunque no existan entradas registradas en la fecha', async () => {
+      const response = await request(app)
+        .get('/api/asistencias/ausentes?fecha=2099-01-15')
+        .set('Authorization', `Bearer ${adminToken}`);
+
+      expect(response.status).toBe(200);
+      expect(response.body.fecha).toBe('2099-01-15');
+      expect(response.body.sinAsistenciasRegistradas).toBe(true);
+      expect(response.body.total).toBeGreaterThanOrEqual(2);
+
+      const carnets = response.body.ausentes.map(a => a.carnet);
+      expect(carnets).toContain('TEST-A001');
+      expect(carnets).toContain('TEST-P001');
+    });
+
+    it('debe excluir a quienes marcaron entrada hoy e incluir a los que faltaron', async () => {
+      const alumnoAusente = await prisma.alumno.upsert({
+        where: { carnet: 'TEST-A002' },
+        update: { nombres: 'Ausente', apellidos: 'Test', estado: 'activo' },
+        create: {
+          carnet: 'TEST-A002',
+          nombres: 'Ausente',
+          apellidos: 'Test',
+          grado: '6to',
+          estado: 'activo'
+        }
+      });
+
+      try {
+        const hoy = new Date();
+        const fechaLocal = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
+
+        const response = await request(app)
+          .get(`/api/asistencias/ausentes?fecha=${fechaLocal}`)
+          .set('Authorization', `Bearer ${adminToken}`);
+
+        expect(response.status).toBe(200);
+        expect(response.body.fecha).toBe(fechaLocal);
+        expect(response.body.sinAsistenciasRegistradas).toBe(false);
+
+        const alumnosAusentes = response.body.ausentes
+          .filter(a => a.tipo === 'alumno')
+          .map(a => a.carnet);
+        const personalAusente = response.body.ausentes
+          .filter(a => a.tipo === 'personal')
+          .map(a => a.carnet);
+
+        expect(alumnosAusentes).toContain('TEST-A002');
+        expect(alumnosAusentes).not.toContain('TEST-A001');
+        expect(personalAusente).not.toContain('TEST-P001');
+      } finally {
+        await prisma.alumno.deleteMany({ where: { id: alumnoAusente.id } });
+      }
     });
   });
 });

@@ -17,7 +17,7 @@ $installers = Get-ChildItem -Path $releaseDir -Filter "*.exe" -ErrorAction Silen
 
 if ($installers.Count -eq 0) {
     Write-Host ""
-    Write-Host "✗ Error: No se encontró el instalador" -ForegroundColor Red
+    Write-Host "[ERROR] Error: No se encontró el instalador" -ForegroundColor Red
     Write-Host ""
     Write-Host "Para generar el instalador, ejecuta:" -ForegroundColor Yellow
     Write-Host "  npm run dist:win" -ForegroundColor White
@@ -31,7 +31,7 @@ $installerPath = $installer.FullName
 $installerName = $installer.Name
 $installerSize = [Math]::Round($installer.Length / 1MB, 2)
 
-Write-Host "✓ Instalador encontrado:" -ForegroundColor Green
+Write-Host "[OK] Instalador encontrado:" -ForegroundColor Green
 Write-Host "  Nombre: $installerName" -ForegroundColor White
 Write-Host "  Tamaño: $installerSize MB" -ForegroundColor White
 Write-Host "  Ubicación: $(Split-Path -Parent $installerPath)" -ForegroundColor White
@@ -53,14 +53,14 @@ if ($response -ilike "s*") {
     
     Write-Host ""
     if ($exitCode -eq 0) {
-        Write-Host "✓ Instalador completado" -ForegroundColor Green
+        Write-Host "[OK] Instalador completado" -ForegroundColor Green
         Write-Host ""
         Write-Host "Próximos pasos:" -ForegroundColor Yellow
         Write-Host "  1. Busca 'SAE' en el menú de inicio" -ForegroundColor White
         Write-Host "  2. Haz clic en 'SAE - Sistema de Administración Educativa'" -ForegroundColor White
         Write-Host "  3. La aplicación debería abrir automáticamente" -ForegroundColor White
     } else {
-        Write-Host "⚠ El instalador se cerró con código: $exitCode" -ForegroundColor Yellow
+        Write-Host "[WARN] El instalador se cerró con código: $exitCode" -ForegroundColor Yellow
     }
 } else {
     Write-Host ""

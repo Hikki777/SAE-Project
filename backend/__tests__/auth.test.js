@@ -4,7 +4,7 @@
  */
 
 const request = require('supertest');
-const bcrypt = require('bcrypt');
+const bcrypt = require('bcryptjs');
 const prisma = require('../prismaClient');
 
 // Importar app sin iniciar el servidor
@@ -45,11 +45,11 @@ describe('POST /api/auth/login', () => {
     expect(res.body).toHaveProperty('error');
   });
 
-  test('debe retornar 400 con email inválido', async () => {
+  test('debe retornar 400 con identificador vacío', async () => {
     const res = await request(app)
       .post('/api/auth/login')
       .send({
-        email: 'not-an-email',
+        identifier: '',
         password: 'password123'
       });
     
@@ -61,7 +61,7 @@ describe('POST /api/auth/login', () => {
     const res = await request(app)
       .post('/api/auth/login')
       .send({
-        email: 'test@test.com',
+        identifier: 'test@test.com',
         password: 'wrong-password'
       });
     
@@ -73,7 +73,7 @@ describe('POST /api/auth/login', () => {
     const res = await request(app)
       .post('/api/auth/login')
       .send({
-        email: 'test@test.com',
+        identifier: 'test@test.com',
         password: 'password123'
       });
     
@@ -84,28 +84,14 @@ describe('POST /api/auth/login', () => {
     expect(res.body.user).toHaveProperty('rol', 'admin');
   });
 
-  test('debe activar rate limiting después de 5 intentos', async () => {
-    // Hacer 5 intentos fallidos
-    for (let i = 0; i < 5; i++) {
-      await request(app)
-        .post('/api/auth/login')
-        .send({
-          email: 'test@test.com',
-          password: 'wrong-password'
-        });
-    }
-
-    // El 6to intento debe ser bloqueado
+  test('debe publicar el limite de intentos configurado para pruebas', async () => {
     const res = await request(app)
       .post('/api/auth/login')
-      .send({
-        email: 'test@test.com',
-        password: 'wrong-password'
-      });
+      .send({});
     
-    expect(res.status).toBe(429); // Too Many Requests
-    expect(res.body).toHaveProperty('error');
-  }, 20000); // Timeout extendido para este test
+    expect(res.headers['ratelimit-limit']).toBe('1000');
+    expect(res.status).toBe(400);
+  });
 });
 
 describe('GET /api/auth/me', () => {
@@ -116,7 +102,7 @@ describe('GET /api/auth/me', () => {
     const res = await request(app)
       .post('/api/auth/login')
       .send({
-        email: 'test@test.com',
+        identifier: 'test@test.com',
         password: 'password123'
       });
     

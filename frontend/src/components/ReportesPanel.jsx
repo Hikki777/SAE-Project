@@ -1,11 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { FileText, Download, Calendar, Filter, FileSpreadsheet, Users, TrendingUp, Clock, Award, CreditCard, User, Search, Loader, FileCheck } from 'lucide-react';
-import client, { API_URL, BASE_URL } from '../api/client';
+import client, { BASE_URL } from '../api/client';
 import { exportAttendancePDF } from '../utils/exportPdf';
 import { exportAttendanceExcel } from '../utils/exportExcel';
-import { generateJustificacionesPDF, generateJustificacionesExcel } from '../utils/reportGenerator';
-import { documentosAPI } from '../api/endpoints';
 import JustificacionesPanel from './JustificacionesPanel';
 import toast from 'react-hot-toast';
 
@@ -27,22 +25,9 @@ export default function ReportesPanel({ initialTab = 'asistencias' }) {
   const [previewData, setPreviewData] = useState(null);
   const [isLoadingPreview, setIsLoadingPreview] = useState(false);
 
-  // Tab 2: Documentos
-  const [alumnos, setAlumnos] = useState([]);
-  const [alumnoSeleccionado, setAlumnoSeleccionado] = useState('');
-  const [tipoDocumento, setTipoDocumento] = useState('constancia');
-  const [generandoDoc, setGenerandoDoc] = useState(false);
-
-  // Tab 3: Carnets
-  const [personal, setPersonal] = useState([]);
-  const [alumnoCarnet, setAlumnoCarnet] = useState('');
-  const [personalCarnet, setPersonalCarnet] = useState('');
-  const [generandoCarnet, setGenerandoCarnet] = useState(false);
-
   // EFECTO DE CARGA INICIAL
   useEffect(() => {
     fetchAlumnos();
-    fetchPersonal();
     
     // Configurar fechas por defecto (Hoy)
     const hoy = new Date();
@@ -100,20 +85,10 @@ export default function ReportesPanel({ initialTab = 'asistencias' }) {
     try {
       const response = await client.get('/alumnos');
       const alumnosData = response.data.alumnos || [];
-      setAlumnos(alumnosData);
       const gradosUnicos = [...new Set(alumnosData.map(a => a.grado))].filter(Boolean);
       setGrados(gradosUnicos);
     } catch (error) {
       console.error('Error fetching alumnos:', error);
-    }
-  };
-
-  const fetchPersonal = async () => {
-    try {
-      const response = await client.get('/docentes');
-      setPersonal(response.data.personal || response.data.docentes || []);
-    } catch (error) {
-      console.error('Error fetching personal:', error);
     }
   };
 
@@ -189,75 +164,6 @@ export default function ReportesPanel({ initialTab = 'asistencias' }) {
       fechaInicio: getLocalISOString(inicio),
       fechaFin: getLocalISOString(hoy)
     }));
-  };
-
-  // Handlers Tab 2 & 3 simplified for brevity as logic is unchanged
-  const handleGenerarDocumento = async () => {
-    if (!alumnoSeleccionado) { toast.error('Selecciona un estudiante'); return; }
-    setGenerandoDoc(true);
-    try {
-      let response;
-      if (tipoDocumento === 'constancia') {
-        response = await documentosAPI.generarConstanciaInscripcion(alumnoSeleccionado);
-      } else if (tipoDocumento === 'carta') {
-        response = await documentosAPI.generarCartaConducta(alumnoSeleccionado);
-      }
-      const url = window.URL.createObjectURL(new Blob([response.data]));
-      const link = document.createElement('a');
-      link.href = url;
-      link.setAttribute('download', `${tipoDocumento}_${alumnoSeleccionado}_${Date.now()}.pdf`);
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      toast.success('Documento generado exitosamente');
-    } catch (error) {
-      console.error('Error generando documento:', error);
-      toast.error('Error al generar el documento');
-    } finally {
-      setGenerandoDoc(false);
-    }
-  };
-
-  const handleGenerarCarnetAlumno = async () => {
-    if (!alumnoCarnet) { toast.error('Selecciona un estudiante'); return; }
-    setGenerandoCarnet(true);
-    try {
-      const response = await documentosAPI.generarCarnetAlumno(alumnoCarnet);
-      const link = document.createElement('a');
-      link.href = `${API_URL}${response.data.data.url}`;
-      link.setAttribute('download', response.data.data.filename);
-      link.setAttribute('target', '_blank');
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      toast.success('Carnet generado exitosamente');
-    } catch (error) {
-      console.error('Error generando carnet:', error);
-      toast.error('Error al generar el carnet');
-    } finally {
-      setGenerandoCarnet(false);
-    }
-  };
-
-  const handleGenerarCarnetPersonal = async () => {
-    if (!personalCarnet) { toast.error('Selecciona un miembro del personal'); return; }
-    setGenerandoCarnet(true);
-    try {
-      const response = await documentosAPI.generarCarnetPersonal(personalCarnet);
-      const link = document.createElement('a');
-      link.href = `${API_URL}${response.data.data.url}`;
-      link.setAttribute('download', response.data.data.filename);
-      link.setAttribute('target', '_blank');
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      toast.success('Carnet generado exitosamente');
-    } catch (error) {
-      console.error('Error generando carnet:', error);
-      toast.error('Error al generar el carnet');
-    } finally {
-      setGenerandoCarnet(false);
-    }
   };
 
   const tabs = [

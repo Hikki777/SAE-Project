@@ -63,7 +63,7 @@ function initializeSocketServer(httpServer) {
     corsOrigin = process.env.ALLOWED_ORIGINS.split(',').map(o => o.trim());
   } else {
     corsOrigin = '*';
-    console.warn('⚠️  CORS no configurado. En producción, define ALLOWED_ORIGINS en .env');
+    console.warn('[WARN]  CORS no configurado. En producción, define ALLOWED_ORIGINS en .env');
   }
   
   const io = socketIO(httpServer, {
@@ -86,19 +86,19 @@ function initializeSocketServer(httpServer) {
   // ============================================
   const clientNamespace = io.of('/client');
   
-  // 🔥 FIX: Aplicar middleware de autenticación específicamente al namespace /client
+  // [INFO] FIX: Aplicar middleware de autenticación específicamente al namespace /client
   // Esto previene crasheos al evitar que el middleware se ejecute globalmente
   clientNamespace.use(verifySocketAuth);
   
   clientNamespace.on('connection', (socket) => {
-    console.log(`✅ Cliente conectado: ${socket.equipoNombre} (${socket.equipoId}) - Socket: ${socket.id}`);
+    console.log(`[OK] Cliente conectado: ${socket.equipoNombre} (${socket.equipoId}) - Socket: ${socket.id}`);
     
     // Unirse a room del equipo
     socket.join(`equipo-${socket.equipoId}`);
     
     // Evento: Cliente notifica cambio de datos
     socket.on('data-changed', (data) => {
-      console.log(`📤 Cambio de datos desde ${socket.equipoNombre}:`, data);
+      console.log(`[INFO] Cambio de datos desde ${socket.equipoNombre}:`, data);
       
       // Broadcast a todos los demás clientes (no al que envió)
       // Notificar a todos los clientes conectados al sistema
@@ -149,11 +149,11 @@ function initializeSocketServer(httpServer) {
     });
     
     socket.on('disconnect', (reason) => {
-      console.log(`❌ Cliente desconectado: ${socket.equipoNombre} - Razón: ${reason}`);
+      console.log(`[ERROR] Cliente desconectado: ${socket.equipoNombre} - Razón: ${reason}`);
     });
     
     socket.on('error', (error) => {
-      console.error(`⚠️ Error en socket de ${socket.equipoNombre}:`, error);
+      console.error(`[WARN] Error en socket de ${socket.equipoNombre}:`, error);
     });
   });
 
@@ -162,17 +162,17 @@ function initializeSocketServer(httpServer) {
   // ============================================
   const adminNamespace = io.of('/admin');
   
-  // 🔥 FIX: Aplicar middleware de autenticación específicamente al namespace /admin
+  // [INFO] FIX: Aplicar middleware de autenticación específicamente al namespace /admin
   adminNamespace.use(verifySocketAuth);
   
   adminNamespace.on('connection', (socket) => {
-    console.log(`👤 Admin conectado: ${socket.userEmail} - Socket: ${socket.id}`);
+    console.log(`[INFO] Admin conectado: ${socket.userEmail} - Socket: ${socket.id}`);
     
     // Unirse a room de administradores
     socket.join('admins');
     
     socket.on('disconnect', () => {
-      console.log(`👤 Admin desconectado: ${socket.userEmail}`);
+      console.log(`[INFO] Admin desconectado: ${socket.userEmail}`);
     });
   });
 
@@ -206,7 +206,7 @@ function initializeSocketServer(httpServer) {
     clientNamespace.to(`equipo-${equipoId}`).emit('approval-status', { aprobado });
   };
 
-  console.log('🚀 Socket.IO server initialized');
+  console.log('[INFO] Socket.IO server initialized');
   console.log('   - Namespace /client: Para equipos cliente');
   console.log('   - Namespace /admin: Para administradores');
   

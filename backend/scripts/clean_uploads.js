@@ -9,7 +9,7 @@ const path = require('path');
 const UPLOADS_DIR = path.join(__dirname, '..', '..', 'uploads');
 
 async function cleanUploads() {
-  console.log('🧹 Iniciando limpieza de archivos antiguos...\n');
+  console.log('[INFO] Iniciando limpieza de archivos antiguos...\n');
 
   const directories = [
     'alumnos',
@@ -33,7 +33,7 @@ async function cleanUploads() {
         const files = await fs.readdir(dirPath);
         
         if (files.length > 0) {
-          console.log(`📁 ${dir}/`);
+          console.log(`[INFO] ${dir}/`);
           
           // Eliminar cada archivo
           for (const file of files) {
@@ -42,38 +42,38 @@ async function cleanUploads() {
             
             if (stats.isFile()) {
               await fs.remove(filePath);
-              console.log(`   ❌ Eliminado: ${file}`);
+              console.log(`   [ERROR] Eliminado: ${file}`);
               totalDeleted++;
             }
           }
           
           console.log('');
         } else {
-          console.log(`📁 ${dir}/ - Ya está vacío ✓\n`);
+          console.log(`[INFO] ${dir}/ - Ya está vacío [OK]\n`);
         }
       } else {
-        console.log(`📁 ${dir}/ - No existe (se creará al usarse) ✓\n`);
+        console.log(`[INFO] ${dir}/ - No existe (se creará al usarse) [OK]\n`);
       }
     } catch (error) {
-      console.error(`❌ Error procesando ${dir}:`, error.message);
+      console.error(`[ERROR] Error procesando ${dir}:`, error.message);
     }
   }
 
   console.log('='.repeat(50));
-  console.log(`✅ Limpieza completada!`);
-  console.log(`📊 Total de archivos eliminados: ${totalDeleted}`);
+  console.log(`[OK] Limpieza completada!`);
+  console.log(`[INFO] Total de archivos eliminados: ${totalDeleted}`);
   console.log('='.repeat(50));
-  console.log('\n💡 Los directorios se mantienen para uso futuro.');
-  console.log('💡 Al agregar nuevos alumnos/personal, se crearán nuevos archivos.\n');
+  console.log('\n[INFO] Los directorios se mantienen para uso futuro.');
+  console.log('[INFO] Al agregar nuevos alumnos/personal, se crearán nuevos archivos.\n');
 }
 
 // Ejecutar limpieza
 cleanUploads()
   .then(() => {
-    console.log('✓ Script finalizado exitosamente');
+    console.log('[OK] Script finalizado exitosamente');
     process.exit(0);
   })
   .catch((error) => {
-    console.error('❌ Error en el script:', error);
+    console.error('[ERROR] Error en el script:', error);
     process.exit(1);
   });

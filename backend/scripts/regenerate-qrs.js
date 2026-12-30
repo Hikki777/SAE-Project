@@ -11,16 +11,16 @@ const qrService = require('../services/qrService');
 const { logger } = require('../utils/logger');
 
 async function main() {
-  console.log('🚀 Iniciando regeneración masiva de QRs...');
+  console.log('[INFO] Iniciando regeneración masiva de QRs...');
   try {
     const { exito, error } = await qrService.regenerarTodosLosQrs();
     console.log('\n==========================================');
-    console.log('🎉 Finalizado.');
-    console.log(`✅ Exitosos: ${exito}`);
-    console.log(`❌ Fallidos: ${error}`);
+    console.log('[INFO] Finalizado.');
+    console.log(`[OK] Exitosos: ${exito}`);
+    console.log(`[ERROR] Fallidos: ${error}`);
     console.log('==========================================\n');
   } catch (err) {
-    console.error('❌ Error fatal en el script:', err);
+    console.error('[ERROR] Error fatal en el script:', err);
   } finally {
     await prisma.$disconnect();
   }

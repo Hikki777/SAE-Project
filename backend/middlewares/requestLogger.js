@@ -1,5 +1,5 @@
+const crypto = require('crypto');
 const { logger } = require('../utils/logger');
-const { v4: uuidv4 } = require('uuid');
 const { incrementMetric } = require('../routes/metrics');
 
 /**
@@ -8,7 +8,7 @@ const { incrementMetric } = require('../routes/metrics');
  */
 const requestLogger = (req, res, next) => {
   // Generar ID único para cada request
-  req.id = uuidv4();
+  req.id = crypto.randomUUID();
   
   // Timestamp de inicio
   const startTime = Date.now();

@@ -68,7 +68,7 @@ const HIDDEN_ROUTES = [
 export default function MetricsPanel() {
   const [metrics, setMetrics] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [autoRefresh, setAutoRefresh] = useState(true);
+  const [autoRefresh] = useState(true);
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [refreshInterval, setRefreshInterval] = useState(30);
 
@@ -102,6 +102,7 @@ export default function MetricsPanel() {
       toast.success('Contadores reiniciados');
       fetchMetrics();
     } catch (error) {
+      console.error('Error resetting metrics:', error);
       toast.error('Error al reiniciar');
     }
   };

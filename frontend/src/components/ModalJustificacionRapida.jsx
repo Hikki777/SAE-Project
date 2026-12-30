@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion } from 'framer-motion';
 import { X, ArrowRight, Upload } from 'lucide-react';
-import client, { API_URL, BASE_URL } from '../api/client';
+import { API_URL, BASE_URL } from '../api/client';
 import { excusasAPI } from '../api/endpoints';
 import toast from 'react-hot-toast';
 import './JustificacionesPanel.css';

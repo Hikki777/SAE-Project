@@ -51,7 +51,7 @@ class DbIntegrityValidator {
       results.stats = await this.getDbStats();
 
       if (results.valid) {
-        logger.info('✓ Integridad de BD validada correctamente');
+        logger.info('[OK] Integridad de BD validada correctamente');
       } else {
         logger.warn({ errors: results.errors }, 'Errores en integridad detectados');
       }

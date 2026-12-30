@@ -108,7 +108,9 @@ client.interceptors.response.use(
         try {
           toast.dismiss();
           toast.error('Tu sesión ha expirado. Redirigiendo al inicio de sesión…', { duration: 1500 });
-        } catch {}
+        } catch (toastError) {
+          console.warn('[API Client] No se pudo mostrar toast de sesion expirada:', toastError?.message || toastError);
+        }
         localStorage.removeItem('token');
         setTimeout(() => {
           window.location.hash = '/login';
@@ -134,7 +136,9 @@ client.interceptors.response.use(
         if (now - last > 10000) {
           try {
             toast.error('Modo Offline: Verificando conexión...', { id: 'offline-toast' });
-          } catch {}
+          } catch (toastError) {
+            console.warn('[API Client] No se pudo mostrar toast offline:', toastError?.message || toastError);
+          }
           sessionStorage.setItem(key, String(now));
         }
       }

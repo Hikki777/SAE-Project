@@ -1,4 +1,3 @@
-/* global __APP_VERSION__ */
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import client from '../api/client';
@@ -22,8 +21,6 @@ export default function SetupWizard({ onComplete }) {
   const [masterKey, setMasterKey] = useState(null);
   
   // Estados para aprobación de equipo cliente
-  const [waitingApproval, setWaitingApproval] = useState(false);
-  const [equipoId, setEquipoId] = useState(null);
   const [pollingInterval, setPollingInterval] = useState(null);
   const [pollingTimeout, setPollingTimeout] = useState(null);
   const [approvalCheckCount, setApprovalCheckCount] = useState(0);
@@ -202,7 +199,6 @@ export default function SetupWizard({ onComplete }) {
       localStorage.setItem('device_id', registerData.equipoId);
       localStorage.setItem('is_client', 'true');
       
-      setEquipoId(registerData.equipoId);
       
       // Si ya está aprobado, conectar inmediatamente
       if (registerData.aprobado) {
@@ -213,7 +209,6 @@ export default function SetupWizard({ onComplete }) {
       } else {
         // Mostrar modal de espera y comenzar polling
         setConnectionStatus('waiting-approval');
-        setWaitingApproval(true);
         setApprovalCheckCount(0);
         startApprovalPolling(registerData.equipoId, url);
       }
@@ -247,7 +242,6 @@ export default function SetupWizard({ onComplete }) {
             setPollingInterval(null);
             setPollingTimeout(null);
             setConnectionStatus('connected');
-            setWaitingApproval(false);
             
             toast.success('¡Equipo aprobado! Conectando...');
             
@@ -269,7 +263,6 @@ export default function SetupWizard({ onComplete }) {
       clearInterval(interval);
       setPollingInterval(null);
       setPollingTimeout(null);
-      setWaitingApproval(false);
       setConnectionStatus('error');
       setConnectionError('Tiempo de espera agotado. El administrador no ha aprobado el equipo. Por favor, contacta al administrador e intenta nuevamente.');
       
@@ -298,7 +291,6 @@ export default function SetupWizard({ onComplete }) {
       clearTimeout(pollingTimeout);
       setPollingTimeout(null);
     }
-    setWaitingApproval(false);
     setConnectionStatus(null);
     setShowConnectionModal(false);
     setApprovalCheckCount(0);

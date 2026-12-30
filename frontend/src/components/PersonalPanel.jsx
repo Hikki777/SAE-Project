@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Users, Plus, Edit, Trash2, Download, Search, Filter, X, User, QrCode, Briefcase, Sun, CheckCircle, XCircle, Camera, AlertTriangle, ShieldAlert, FileSpreadsheet } from 'lucide-react';
 import WebcamCaptureModal from './WebcamCaptureModal';
 import toast from 'react-hot-toast';
-import client, { API_URL, BASE_URL } from '../api/client';
+import client, { BASE_URL } from '../api/client';
 import { qrAPI } from '../api/endpoints';
 import GenderAvatar from './GenderAvatar';
 import { TableSkeleton } from './LoadingSpinner';
@@ -174,9 +174,7 @@ export default function PersonalPanel() {
   // Fetch next carnet preview based on cargo
   const fetchNextCarnet = async (cargo) => {
     try {
-      const response = await axios.get(`${API_URL}/docentes/next-carnet?cargo=${cargo}`, {
-        headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
-      });
+      const response = await client.get('/docentes/next-carnet', { params: { cargo } });
       setSuggestedCarnet(response.data.carnet);
       if (carnetMode === 'auto' && !editingPersonal) {
         setFormData(prev => ({ ...prev, carnet: response.data.carnet }));
@@ -193,10 +191,10 @@ export default function PersonalPanel() {
       return;
     }
     try {
-      const response = await axios.post(`${API_URL}/docentes/validate-carnet`,
-        { carnet, excludeId: editingPersonal?.id },
-        { headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` } }
-      );
+      const response = await client.post('/docentes/validate-carnet', {
+        carnet,
+        excludeId: editingPersonal?.id
+      });
       setCarnetValidation(response.data);
     } catch (error) {
       setCarnetValidation({ valid: false, error: 'Error validando carnet' });
@@ -230,11 +228,7 @@ export default function PersonalPanel() {
       
       // 2. Regenerar QR automáticamente
       try {
-        await axios.post(
-          `${API_URL}/docentes/${editingPersonal.id}/regenerar-qr`,
-          {},
-          { headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` } }
-        );
+        await client.post(`/docentes/${editingPersonal.id}/regenerar-qr`);
         toast.success('Carnet reasignado y QR regenerado', { id: toastId });
       } catch {
         toast.success('Carnet reasignado (QR pendiente de regenerar)', { id: toastId });

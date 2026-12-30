@@ -21,10 +21,10 @@ let backendProcess = null;
 const DEFAULT_FALLBACK_PORT = 5000;
 const isDev = !app.isPackaged;
 
-// ─────────────────────────────────────────────
+// ---------------------------------------------
 //  Handlers IPC — Setup Wizard
 //  Se registran antes de whenReady para que estén listos desde el inicio
-// ─────────────────────────────────────────────
+// ---------------------------------------------
 ipcMain.handle('setup:should-show', async () => {
   if (!SetupStateService) return false;
   try {
@@ -57,9 +57,9 @@ ipcMain.handle('setup:get-state', async () => {
 });
 
 
-// ─────────────────────────────────────────────
+// ---------------------------------------------
 //  Configuración Global de Electron
-// ─────────────────────────────────────────────
+// ---------------------------------------------
 // Forzar userData a %APPDATA%\SAE — nombre simple sin espacios ni acentos
 // Se hace fuera de whenReady para evitar que Electron cree la carpeta 'sae-project' por defecto
 app.setPath("userData", path.join(app.getPath("appData"), "SAE"));
@@ -90,7 +90,7 @@ function ensureDataDirectories() {
     try {
       if (!fs.existsSync(dir)) {
         fs.mkdirSync(dir, { recursive: true });
-        log(`✓ Directorio creado: ${dir}`);
+        log(`[OK] Directorio creado: ${dir}`);
       }
     } catch (err) {
       const errMsg = `Error al crear ${dir}: ${err.message}`;
@@ -198,7 +198,7 @@ function migrateLegacyDataSpeculative() {
           errorOnExist: false
         });
 
-        log(`✓ Migración desde "${folderName}" completada con éxito.`);
+        log(`[OK] Migración desde "${folderName}" completada con éxito.`);
         
         // NOTA: No borramos la carpeta antigua por seguridad, el usuario puede hacerlo manualmente.
         return; // Detener tras la primera migración exitosa
@@ -209,9 +209,9 @@ function migrateLegacyDataSpeculative() {
   }
 }
 
-// ─────────────────────────────────────────────
+// ---------------------------------------------
 //  Log a archivo persistente (AppData/SAE/logs)
-// ─────────────────────────────────────────────
+// ---------------------------------------------
 const electronLog = require('electron-log/main');
 electronLog.transports.file.maxSize = 10 * 1024 * 1024; // 10MB file limit before rotation
 electronLog.transports.file.resolvePathFn = () => path.join(app.getPath("userData"), "logs", "main.log");
@@ -233,9 +233,9 @@ function logError(msg) {
   electronLog.error(line);
 }
 
-// ─────────────────────────────────────────────
+// ---------------------------------------------
 //  Detección de Puerto — Preferido con Fallback
-// ─────────────────────────────────────────────
+// ---------------------------------------------
 // Intenta el puerto preferido (5123) para que sea predecible en la red local.
 // Si el puerto está ocupado, el SO asigna uno libre dinámicamente.
 // El frontend siempre recibe el puerto real vía ?apiPort=, así que nada se rompe.
@@ -254,7 +254,7 @@ function getAvailablePort(preferred = PREFERRED_PORT) {
       });
     });
     probe.on("error", () => {
-      // Paso 2: puerto preferido ocupado → pedir uno libre al OS
+      // Paso 2: puerto preferido ocupado -> pedir uno libre al OS
       log(`Puerto preferido ${preferred} ocupado. Solicitando puerto dinámico al OS...`);
       const fallback = net.createServer();
       fallback.listen(0, "0.0.0.0", () => {
@@ -268,9 +268,9 @@ function getAvailablePort(preferred = PREFERRED_PORT) {
   });
 }
 
-// ─────────────────────────────────────────────
+// ---------------------------------------------
 //  Iniciar el backend en producción
-// ─────────────────────────────────────────────
+// ---------------------------------------------
 async function startBackend() {
   if (isDev) return DEFAULT_FALLBACK_PORT;
 
@@ -290,7 +290,7 @@ async function startBackend() {
     return false;
   }
 
-  // ── Rutas ESCRIBIBLES en AppData (independiente del directorio de instalacion) ──
+  // -- Rutas ESCRIBIBLES en AppData (independiente del directorio de instalacion) --
   // C:\Program Files es de solo lectura; %APPDATA%\SAE siempre es escribible
   const userDataPath = app.getPath("userData"); // = %APPDATA%\SAE
   const dataDbDir = path.join(userDataPath, "prisma");
@@ -339,7 +339,7 @@ async function startBackend() {
   // Calcular heap según RAM
   const totalMemGB = os.totalmem() / (1024 * 1024 * 1024);
   let maxOldSpaceSize = totalMemGB < 4.5 ? 512 : totalMemGB < 8.5 ? 1536 : 4096;
-  log(`RAM: ${totalMemGB.toFixed(1)}GB → heap=${maxOldSpaceSize}MB`);
+  log(`RAM: ${totalMemGB.toFixed(1)}GB -> heap=${maxOldSpaceSize}MB`);
 
   // Motor Prisma (se lanza desde asar.unpacked, puede estar en Program Files pero solo se LEE)
   const prismaEngine = path.join(
@@ -418,9 +418,9 @@ async function startBackend() {
   return waitForBackend(port);
 }
 
-// ─────────────────────────────────────────────
+// ---------------------------------------------
 //  Esperar a que el backend esté disponible
-// ─────────────────────────────────────────────
+// ---------------------------------------------
 function waitForBackend(port, maxAttempts = 30, delayMs = 1000) {
   return new Promise((resolve) => {
     let attempts = 0;
@@ -456,9 +456,9 @@ function waitForBackend(port, maxAttempts = 30, delayMs = 1000) {
   });
 }
 
-// ─────────────────────────────────────────────
+// ---------------------------------------------
 //  Mostrar ventana de carga (splash)
-// ─────────────────────────────────────────────
+// ---------------------------------------------
 function createSplashWindow() {
   // FIX: En producción usar process.resourcesPath (fuera del asar, siempre accesible).
   // En desarrollo, __dirname/../ apunta a la raíz del proyecto correctamente.
@@ -577,9 +577,9 @@ function createSplashWindow() {
   return splash;
 }
 
-// ─────────────────────────────────────────────
+// ---------------------------------------------
 //  Crear ventana principal
-// ─────────────────────────────────────────────
+// ---------------------------------------------
 function createWindow(backendPort) {
   log(`Creando ventana principal... (Backend Port: ${backendPort})`);
 
@@ -643,11 +643,11 @@ function createWindow(backendPort) {
     return { action: "deny" };
   });
 
-  // ─────────────────────────────────────────────
+  // ---------------------------------------------
   // PERMISOS DE MEDIOS (cámara, micrófono)
   // Sin esto, Electron 20+ deniega getUserMedia silenciosamente
   // causando pantalla negra en el modal de webcam
-  // ─────────────────────────────────────────────
+  // ---------------------------------------------
   const session = mainWindow.webContents.session;
 
   // Handler asíncrono — para solicitudes de permiso del renderer
@@ -688,9 +688,9 @@ function createWindow(backendPort) {
   });
 }
 
-// ─────────────────────────────────────────────
+// ---------------------------------------------
 //  Apagar backend al cerrar la app
-// ─────────────────────────────────────────────
+// ---------------------------------------------
 function stopBackend() {
   if (backendProcess && !backendProcess.killed) {
     log("Deteniendo proceso backend...");
@@ -712,14 +712,14 @@ function stopBackend() {
   }
 }
 
-// ─────────────────────────────────────────────
+// ---------------------------------------------
 //  Arranque de la app
-// ─────────────────────────────────────────────
+// ---------------------------------------------
 app.whenReady().then(async () => {
   initLogFile();
   log(`App lista. Iniciando... (v${app.getVersion()})`);
 
-  // 1. Migración de datos legados (carpetas antiguas → %APPDATA%\SAE)
+  // 1. Migración de datos legados (carpetas antiguas -> %APPDATA%\SAE)
   migrateLegacyDataSpeculative();
 
   // Validar directorios de datos antes de iniciar
@@ -735,9 +735,9 @@ app.whenReady().then(async () => {
           dirCheck.userDataPath +
           "\n\n" +
           "Posibles causas:\n" +
-          "• Permisos insuficientes (ejecute como Administrador)\n" +
-          "• Antivirus bloqueando la creación de carpetas\n" +
-          "• Espacio en disco insuficiente\n\n" +
+          "- Permisos insuficientes (ejecute como Administrador)\n" +
+          "- Antivirus bloqueando la creación de carpetas\n" +
+          "- Espacio en disco insuficiente\n\n" +
           "Errores:\n" +
           dirCheck.errors.join("\n"),
       );
@@ -802,9 +802,9 @@ app.whenReady().then(async () => {
   });
 });
 
-// ─────────────────────────────────────────────
+// ---------------------------------------------
 //  Cierre de la app
-// ─────────────────────────────────────────────
+// ---------------------------------------------
 app.on("window-all-closed", () => {
   log("Todas las ventanas cerradas. Cerrando app...");
   stopBackend();
@@ -815,9 +815,9 @@ app.on("before-quit", () => {
   stopBackend();
 });
 
-// ─────────────────────────────────────────────
+// ---------------------------------------------
 //  Manejo de errores globales
-// ─────────────────────────────────────────────
+// ---------------------------------------------
 process.on("uncaughtException", (error) => {
   if (error.code === "EPIPE") return;
   logError(`Uncaught exception: ${error}`);
@@ -828,9 +828,9 @@ process.on("unhandledRejection", (reason) => {
   logError(`Unhandled rejection: ${reason}`);
 });
 
-// ─────────────────────────────────────────────
+// ---------------------------------------------
 //  Sistema de Auto-Actualización
-// ─────────────────────────────────────────────
+// ---------------------------------------------
 function initAutoUpdater() {
   if (isDev) {
     log("[Updater] Omitiendo búsqueda de actualizaciones en entorno de desarrollo.");

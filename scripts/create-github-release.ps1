@@ -37,23 +37,23 @@ Write-Host ""
 
 # Notas del release
 $releaseNotes = @"
-# 🎉 SAE v1.0.1 - Justificaciones v4.0 & Release Oficial
+# [INFO] SAE v1.0.1 - Justificaciones v4.0 & Release Oficial
 
-## ✨ Cambios Principales
+## [INFO] Cambios Principales
 
-### 🎯 Justificaciones v4.0
-- ✅ Reportes mejorados con encabezados institucionales
-- ✅ Panel limpiado (sin redundancias)
-- ✅ Apellidos resaltados en negrilla
-- ✅ Código refactorizado (-20%)
+### [INFO] Justificaciones v4.0
+- [OK] Reportes mejorados con encabezados institucionales
+- [OK] Panel limpiado (sin redundancias)
+- [OK] Apellidos resaltados en negrilla
+- [OK] Código refactorizado (-20%)
 
-### 🐦 Build
+### [INFO] Build
 - Frontend: 27.95 segundos
 - Módulos: 3077
 - Errores: 0
-- Status: ✅ Listo para producción
+- Status: [OK] Listo para producción
 
-## 📥 Descargas Disponibles
+## [INFO] Descargas Disponibles
 
 ### Opción 1: Instalador Windows (Recomendado)
 **Archivo:** SAE - Sistema de Administración Educativa Setup 1.0.0.exe
@@ -72,12 +72,12 @@ $releaseNotes = @"
 2. Ejecutar SAE.exe
 3. ¡Listo!
 
-## 📋 Requisitos del Sistema
+## [INFO] Requisitos del Sistema
 - Windows 10 o superior (64-bit)
 - 500 MB de espacio libre
 - Conexión a internet (primera carga)
 
-## 📚 Documentación
+## [INFO] Documentación
 - [Notas de Release](./RELEASE_NOTES_v1.0.1.md)
 - [Instrucciones de Descarga](./DOWNLOAD_INSTRUCTIONS.md)
 - [Cambios Técnicos](./docs/CAMBIOS_JUSTIFICACIONES_V4.md)
@@ -86,7 +86,7 @@ $releaseNotes = @"
 ---
 **Versión:** 1.0.1  
 **Fecha:** 26/01/2026  
-**Status:** ✅ PUBLICADO OFICIALMENTE
+**Status:** [OK] PUBLICADO OFICIALMENTE
 "@
 
 Write-Host "Preparando notas del release..." -ForegroundColor Cyan

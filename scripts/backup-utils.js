@@ -86,7 +86,7 @@ async function createSystemBackup(password) {
   const timestamp = new Date().toISOString().replace(/:/g, '-').split('.')[0];
   const tempZipPath = path.join(TEMP_DIR, `auto-backup-${timestamp}.zip`);
   
-  console.log('📦 Iniciando respaldo del sistema...');
+  console.log('[INFO] Iniciando respaldo del sistema...');
 
   try {
     // 1. Crear ZIP
@@ -102,21 +102,21 @@ async function createSystemBackup(password) {
       // DB
       const dbPath = path.join(__dirname, '../prisma/dev.db');
       if (fs.existsSync(dbPath)) {
-        console.log('   ✓ Incluyendo base de datos...');
+        console.log('   [OK] Incluyendo base de datos...');
         archive.file(dbPath, { name: 'dev.db' });
       }
 
       // Uploads
       const uploadsPath = path.join(__dirname, '../uploads');
       if (fs.existsSync(uploadsPath)) {
-        console.log('   ✓ Incluyendo archivos subidos...');
+        console.log('   [OK] Incluyendo archivos subidos...');
         archive.directory(uploadsPath, 'uploads');
       }
 
       // Config & Version
       const configPath = path.join(__dirname, '../backend/config');
       if (fs.existsSync(configPath)) {
-        console.log('   ✓ Incluyendo configuración...');
+        console.log('   [OK] Incluyendo configuración...');
         archive.directory(configPath, 'config');
       }
       
@@ -128,24 +128,24 @@ async function createSystemBackup(password) {
         sistema: 'SAE',
         nodeVersion: process.version
       };
-      console.log('   ✓ Añadiendo metadatos...');
+      console.log('   [OK] Añadiendo metadatos...');
       archive.append(JSON.stringify(metadata, null, 2), { name: 'backup-info.json' });
 
       archive.finalize();
     });
 
-    console.log('   ✓ ZIP comprimido correctamente');
+    console.log('   [OK] ZIP comprimido correctamente');
 
     // 2. Encrypt & Package
     const zipData = fs.readFileSync(tempZipPath);
-    console.log('   ✓ Calculando integridad...');
+    console.log('   [OK] Calculando integridad...');
     
     const hash = crypto.createHash('sha256').update(zipData).digest('hex');
     const hmac = crypto.createHmac('sha256', process.env.HMAC_SECRET || 'default-secret')
       .update(zipData)
       .digest('hex');
     
-    console.log('   ✓ Encriptando contenido...');
+    console.log('   [OK] Encriptando contenido...');
     const zipBase64 = zipData.toString('base64');
     const encrypted = CryptoJS.AES.encrypt(zipBase64, password).toString();
 
@@ -166,9 +166,9 @@ async function createSystemBackup(password) {
     const backupPath = path.join(BACKUP_DIR, `update-backup-${timestamp}.bak`);
     fs.writeFileSync(backupPath, finalBackup);
     
-    console.log(`\n✅ Respaldo creado exitosamente`);
-    console.log(`   📁 Ubicación: ${backupPath}`);
-    console.log(`   📊 Tamaño: ${(zipData.length / 1024 / 1024).toFixed(2)} MB`);
+    console.log(`\n[OK] Respaldo creado exitosamente`);
+    console.log(`   [INFO] Ubicación: ${backupPath}`);
+    console.log(`   [INFO] Tamaño: ${(zipData.length / 1024 / 1024).toFixed(2)} MB`);
     
     // Cleanup
     if (fs.existsSync(tempZipPath)) {
@@ -177,7 +177,7 @@ async function createSystemBackup(password) {
     
     return backupPath;
   } catch (error) {
-    console.error('❌ Error creando backup:', error.message);
+    console.error('[ERROR] Error creando backup:', error.message);
     // Cleanup en caso de error
     if (fs.existsSync(tempZipPath)) {
       fs.unlinkSync(tempZipPath);
@@ -187,7 +187,7 @@ async function createSystemBackup(password) {
 }
 
 async function restoreSystemBackup(backupPath, password) {
-  console.log(`\n🔄 Restaurando desde: ${backupPath}`);
+  console.log(`\n[INFO] Restaurando desde: ${backupPath}`);
   
   try {
     // 1. Validar que el archivo existe
@@ -196,7 +196,7 @@ async function restoreSystemBackup(backupPath, password) {
     }
 
     // 2. Leer y parsear el backup
-    console.log('   ✓ Leyendo archivo de backup...');
+    console.log('   [OK] Leyendo archivo de backup...');
     const backupContent = fs.readFileSync(backupPath, 'utf8');
     let backupData;
     
@@ -212,7 +212,7 @@ async function restoreSystemBackup(backupPath, password) {
     }
 
     // 4. Decrypt con mejor manejo de errores
-    console.log('   ✓ Desencriptando backup...');
+    console.log('   [OK] Desencriptando backup...');
     let decrypted;
     try {
       const bytes = CryptoJS.AES.decrypt(backupData.encrypted, password);
@@ -227,7 +227,7 @@ async function restoreSystemBackup(backupPath, password) {
     }
 
     // 5. Convertir a buffer y verificar integridad
-    console.log('   ✓ Convirtiendo contenido...');
+    console.log('   [OK] Convirtiendo contenido...');
     let zipBuffer;
     try {
       zipBuffer = Buffer.from(decrypted, 'base64');
@@ -236,39 +236,39 @@ async function restoreSystemBackup(backupPath, password) {
     }
 
     // 6. Verificar hash para integridad
-    console.log('   ✓ Verificando integridad...');
+    console.log('   [OK] Verificando integridad...');
     const calculatedHash = crypto.createHash('sha256').update(zipBuffer).digest('hex');
     if (calculatedHash !== backupData.hash) {
       throw new Error('Backup corrupto - hash no coincide. Datos pueden estar dañados.');
     }
 
     // 7. Extraer ZIP
-    console.log('   ✓ Extrayendo contenido...');
+    console.log('   [OK] Extrayendo contenido...');
     const tempZipPath = path.join(TEMP_DIR, `restore-${Date.now()}.zip`);
     const extractPath = path.join(TEMP_DIR, `restore-data-${Date.now()}`);
     
     try {
       fs.writeFileSync(tempZipPath, zipBuffer);
       await extract(tempZipPath, { dir: extractPath });
-      console.log('   ✓ Contenido extraído correctamente');
+      console.log('   [OK] Contenido extraído correctamente');
     } catch (extractError) {
       throw new Error(`Error extrayendo backup: ${extractError.message}`);
     }
 
     // 8. Restaurar componentes
-    console.log('   ✓ Restaurando base de datos...');
+    console.log('   [OK] Restaurando base de datos...');
     const dbPath = path.join(__dirname, '../prisma/dev.db');
     const backupDbPath = path.join(extractPath, 'dev.db');
     if (fs.existsSync(backupDbPath)) {
       try {
         fs.copyFileSync(backupDbPath, dbPath);
-        console.log('   ✓ Base de datos restaurada');
+        console.log('   [OK] Base de datos restaurada');
       } catch (e) {
-        console.warn('   ⚠️  Advertencia al restaurar BD:', e.message);
+        console.warn('   [WARN]  Advertencia al restaurar BD:', e.message);
       }
     }
 
-    console.log('   ✓ Restaurando archivos subidos...');
+    console.log('   [OK] Restaurando archivos subidos...');
     const uploadsPath = path.join(__dirname, '../uploads');
     const backupUploadsPath = path.join(extractPath, 'uploads');
     if (fs.existsSync(backupUploadsPath)) {
@@ -280,14 +280,14 @@ async function restoreSystemBackup(backupPath, password) {
         await new Promise(resolve => setTimeout(resolve, 100));
         // Usar función manual en lugar de fs.cpSync para mejor compatibilidad
         copyDirectoryRecursive(backupUploadsPath, uploadsPath);
-        console.log('   ✓ Archivos restaurados');
+        console.log('   [OK] Archivos restaurados');
       } catch (e) {
-        console.warn('   ⚠️  Advertencia al restaurar archivos:', e.message);
+        console.warn('   [WARN]  Advertencia al restaurar archivos:', e.message);
         // No es fatal, continuar
       }
     }
     
-    console.log('   ✓ Restaurando configuración...');
+    console.log('   [OK] Restaurando configuración...');
     const backupConfigPath = path.join(extractPath, 'config');
     if (fs.existsSync(backupConfigPath)) {
       try {
@@ -299,9 +299,9 @@ async function restoreSystemBackup(backupPath, password) {
         await new Promise(resolve => setTimeout(resolve, 100));
         // Usar función manual en lugar de fs.cpSync para mejor compatibilidad
         copyDirectoryRecursive(backupConfigPath, configPath);
-        console.log('   ✓ Configuración restaurada');
+        console.log('   [OK] Configuración restaurada');
       } catch (e) {
-        console.warn('   ⚠️  Advertencia al restaurar configuración:', e.message);
+        console.warn('   [WARN]  Advertencia al restaurar configuración:', e.message);
         // No es fatal, continuar
       }
     }
@@ -311,23 +311,23 @@ async function restoreSystemBackup(backupPath, password) {
       if (fs.existsSync(tempZipPath)) fs.unlinkSync(tempZipPath);
       if (fs.existsSync(extractPath)) fs.rmSync(extractPath, { recursive: true, force: true });
     } catch (e) {
-      console.warn('⚠️  No se pudo limpiar archivos temporales:', e.message);
+      console.warn('[WARN]  No se pudo limpiar archivos temporales:', e.message);
     }
     
-    console.log('\n✅ Sistema restaurado exitosamente.');
-    console.log(`   📁 Backup: ${backupPath}`);
+    console.log('\n[OK] Sistema restaurado exitosamente.');
+    console.log(`   [INFO] Backup: ${backupPath}`);
     
     // Mostrar metadatos si están disponibles
     if (backupData.metadata) {
-      console.log(`   📌 Versión del sistema: ${backupData.metadata.systemVersion || 'desconocida'}`);
+      console.log(`   [INFO] Versión del sistema: ${backupData.metadata.systemVersion || 'desconocida'}`);
     }
     if (backupData.timestamp) {
       const backupTime = new Date(backupData.timestamp);
-      console.log(`   🕐 Fecha del backup: ${backupTime.toLocaleString('es-ES')}`);
+      console.log(`   [INFO] Fecha del backup: ${backupTime.toLocaleString('es-ES')}`);
     }
 
   } catch (error) {
-    console.error('\n❌ Error restaurando sistema:', error.message);
+    console.error('\n[ERROR] Error restaurando sistema:', error.message);
     throw error;
   }
 }

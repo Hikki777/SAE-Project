@@ -235,7 +235,7 @@ const migracionService = {
           carrera: alumno.carrera
         });
       } else if (siguienteGrado) {
-        const key = `${alumno.grado} → ${siguienteGrado}`;
+        const key = `${alumno.grado} -> ${siguienteGrado}`;
         if (!preview.promociones[key]) {
           preview.promociones[key] = [];
         }
@@ -345,7 +345,7 @@ const migracionService = {
     // 6. Agrupar promociones por transición para el resumen
     const resumenPromocion = {};
     for (const p of preview.promociones) {
-      const key = `${p.gradoActual} → ${p.gradoSiguiente}`;
+      const key = `${p.gradoActual} -> ${p.gradoSiguiente}`;
       if (!resumenPromocion[key]) resumenPromocion[key] = 0;
       resumenPromocion[key]++;
     }

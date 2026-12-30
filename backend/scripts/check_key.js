@@ -14,7 +14,7 @@ async function check() {
     const keyToTest = 'PH0YFL8J8LQ2';
     if (inst.master_recovery_key) {
       const match = await bcrypt.compare(keyToTest, inst.master_recovery_key);
-      console.log(`Comparing with '${keyToTest}': ${match ? 'MATCH ✅' : 'FAIL ❌'}`);
+      console.log(`Comparing with '${keyToTest}': ${match ? 'MATCH [OK]' : 'FAIL [ERROR]'}`);
     } else {
       console.log('No key stored.');
     }

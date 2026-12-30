@@ -4,7 +4,7 @@
  */
 
 const request = require('supertest');
-const bcrypt = require('bcrypt');
+const bcrypt = require('bcryptjs');
 const prisma = require('../prismaClient');
 
 let app;
@@ -32,7 +32,7 @@ beforeAll(async () => {
   const loginRes = await request(app)
     .post('/api/auth/login')
     .send({
-      email: 'admin@test.com',
+      identifier: 'admin@test.com',
       password: 'admin123'
     });
   
@@ -50,7 +50,7 @@ describe('POST /api/alumnos', () => {
     const res = await request(app)
       .post('/api/alumnos')
       .send({
-        carnet: 'A001',
+        carnet: 'A-2026001',
         nombres: 'Juan',
         apellidos: 'Pérez',
         grado: '1ro'
@@ -78,16 +78,16 @@ describe('POST /api/alumnos', () => {
       .post('/api/alumnos')
       .set('Authorization', `Bearer ${token}`)
       .send({
-        carnet: 'A001',
+        carnet: 'A-2026001',
         nombres: 'Juan Carlos',
         apellidos: 'Pérez López',
-        sexo: 'M',
+        sexo: 'Masculino',
         grado: '1ro',
         jornada: 'Matutina'
       });
     
     expect(res.status).toBe(201);
-    expect(res.body).toHaveProperty('carnet', 'A001');
+    expect(res.body).toHaveProperty('carnet', 'A-2026001');
     expect(res.body).toHaveProperty('nombres', 'Juan Carlos');
     expect(res.body).toHaveProperty('estado', 'activo');
   });
@@ -97,13 +97,14 @@ describe('POST /api/alumnos', () => {
       .post('/api/alumnos')
       .set('Authorization', `Bearer ${token}`)
       .send({
-        carnet: 'A001', // Ya existe
+        carnet: 'A-2026001', // Ya existe
         nombres: 'Otro',
         apellidos: 'Alumno',
         grado: '2do'
       });
     
-    expect(res.status).toBe(500); // Prisma unique constraint
+    expect(res.status).toBe(400);
+    expect(res.body.error).toContain('ya está en uso');
   });
 
   test('debe rechazar carnet con caracteres especiales', async () => {
@@ -111,14 +112,14 @@ describe('POST /api/alumnos', () => {
       .post('/api/alumnos')
       .set('Authorization', `Bearer ${token}`)
       .send({
-        carnet: 'A-001@!', // Caracteres inválidos
+        carnet: 'A-2026@!', // Caracteres inválidos
         nombres: 'Test',
         apellidos: 'User',
         grado: '1ro'
       });
     
     expect(res.status).toBe(400);
-    expect(res.body.detalles[0].msg).toContain('letras y números');
+    expect(res.body.detalles[0].msg).toContain('letras, números y guiones');
   });
 
   test('debe rechazar sexo inválido', async () => {
@@ -129,12 +130,12 @@ describe('POST /api/alumnos', () => {
         carnet: 'A002',
         nombres: 'Test',
         apellidos: 'User',
-        sexo: 'X', // Solo M o F permitido
+        sexo: 'X', // Solo Masculino o Femenino permitido
         grado: '1ro'
       });
     
     expect(res.status).toBe(400);
-    expect(res.body.detalles[0].msg).toContain('M o F');
+    expect(res.body.detalles[0].msg).toContain('Masculino o Femenino');
   });
 });
 

@@ -23,17 +23,17 @@ $publicDir = Join-Path $projectRoot "frontend\public"
 $sourceImage = Join-Path $publicDir "logo.png"
 $outputIco = Join-Path $publicDir "logo.ico"
 
-Write-Host "════════════════════════════════════════════" -ForegroundColor Cyan
+Write-Host "============================================" -ForegroundColor Cyan
 Write-Host "  Generador Profesional de ICO para SAE" -ForegroundColor Cyan
-Write-Host "════════════════════════════════════════════`n" -ForegroundColor Cyan
+Write-Host "============================================`n" -ForegroundColor Cyan
 
 # Verificar que logo.png existe
 if (-not (Test-Path $sourceImage)) {
-    Write-Host "❌ Error: $sourceImage no encontrado" -ForegroundColor Red
+    Write-Host "[ERROR] Error: $sourceImage no encontrado" -ForegroundColor Red
     exit 1
 }
 
-Write-Host "✅ Imagen fuente: $sourceImage`n" -ForegroundColor Green
+Write-Host "[OK] Imagen fuente: $sourceImage`n" -ForegroundColor Green
 
 # Función: Detectar ImageMagick
 function Test-ImageMagick {
@@ -59,42 +59,42 @@ function Test-GraphicsMagick {
 
 # Función: Generar ICO con ImageMagick
 function New-IcoImageMagick {
-    Write-Host "🔨 Usando ImageMagick..." -ForegroundColor Yellow
+    Write-Host "[INFO] Usando ImageMagick..." -ForegroundColor Yellow
     & magick convert $sourceImage `
         -define icon:auto-resize=256,128,96,64,48,32,16 `
         $outputIco
     
     if ($LASTEXITCODE -eq 0) {
         $size = (Get-Item $outputIco).Length / 1KB
-        Write-Host "✅ ICO generado exitosamente (${size:.1f} KB)" -ForegroundColor Green
+        Write-Host "[OK] ICO generado exitosamente (${size:.1f} KB)" -ForegroundColor Green
         Write-Host "   Resoluciones: 256, 128, 96, 64, 48, 32, 16 px" -ForegroundColor Green
         return $true
     }
     else {
-        Write-Host "❌ Error al generar ICO con ImageMagick" -ForegroundColor Red
+        Write-Host "[ERROR] Error al generar ICO con ImageMagick" -ForegroundColor Red
         return $false
     }
 }
 
 # Función: Generar ICO con GraphicsMagick
 function New-IcoGraphicsMagick {
-    Write-Host "🔨 Usando GraphicsMagick..." -ForegroundColor Yellow
+    Write-Host "[INFO] Usando GraphicsMagick..." -ForegroundColor Yellow
     & gm convert $sourceImage $outputIco
     
     if ($LASTEXITCODE -eq 0) {
         $size = (Get-Item $outputIco).Length / 1KB
-        Write-Host "✅ ICO generado exitosamente (${size:.1f} KB)" -ForegroundColor Green
+        Write-Host "[OK] ICO generado exitosamente (${size:.1f} KB)" -ForegroundColor Green
         return $true
     }
     else {
-        Write-Host "❌ Error al generar ICO con GraphicsMagick" -ForegroundColor Red
+        Write-Host "[ERROR] Error al generar ICO con GraphicsMagick" -ForegroundColor Red
         return $false
     }
 }
 
 # Función: Guiar al usuario a icoconvert.com
 function New-IcoOnline {
-    Write-Host "`n🌐 MÉTODO ONLINE - icoconvert.com`n" -ForegroundColor Cyan
+    Write-Host "`n[INFO] MÉTODO ONLINE - icoconvert.com`n" -ForegroundColor Cyan
     Write-Host "Siga estos pasos para generar un ICO profesional:" -ForegroundColor Yellow
     Write-Host ""
     Write-Host "1. Abra en su navegador:" -ForegroundColor White
@@ -121,7 +121,7 @@ function New-IcoOnline {
 function Install-Tools {
     param([string]$Tool)
     
-    Write-Host "`n📦 Se requiere $Tool para continuar..." -ForegroundColor Yellow
+    Write-Host "`n[INFO] Se requiere $Tool para continuar..." -ForegroundColor Yellow
     Write-Host ""
     
     if ($Tool -eq "ImageMagick") {
@@ -145,24 +145,24 @@ function Install-Tools {
     Write-Host ""
 }
 
-# ──────────────────────────────────────────────────────────
+# ----------------------------------------------------------
 #  LÓGICA PRINCIPAL
-# ──────────────────────────────────────────────────────────
+# ----------------------------------------------------------
 
 if ($Method -eq "auto") {
-    Write-Host "🔍 Detectando herramientas disponibles..." -ForegroundColor Cyan
+    Write-Host "[INFO] Detectando herramientas disponibles..." -ForegroundColor Cyan
     Write-Host ""
     
     if (Test-ImageMagick) {
-        Write-Host "✅ ImageMagick detectado" -ForegroundColor Green
+        Write-Host "[OK] ImageMagick detectado" -ForegroundColor Green
         $success = New-IcoImageMagick
     }
     elseif (Test-GraphicsMagick) {
-        Write-Host "✅ GraphicsMagick detectado" -ForegroundColor Green
+        Write-Host "[OK] GraphicsMagick detectado" -ForegroundColor Green
         $success = New-IcoGraphicsMagick
     }
     else {
-        Write-Host "⚠️  No se detectaron herramientas para generar ICO" -ForegroundColor Yellow
+        Write-Host "[WARN]  No se detectaron herramientas para generar ICO" -ForegroundColor Yellow
         Write-Host ""
         Write-Host "Opciones disponibles:" -ForegroundColor Yellow
         Write-Host "  1. Usar icoconvert.com (online, sin instalación)" -ForegroundColor White
@@ -186,7 +186,7 @@ if ($Method -eq "auto") {
                 exit 1
             }
             default {
-                Write-Host "❌ Opción inválida" -ForegroundColor Red
+                Write-Host "[ERROR] Opción inválida" -ForegroundColor Red
                 exit 1
             }
         }
@@ -211,7 +211,7 @@ elseif ($Method -eq "online") {
     exit 0
 }
 else {
-    Write-Host "❌ Método desconocido: $Method" -ForegroundColor Red
+    Write-Host "[ERROR] Método desconocido: $Method" -ForegroundColor Red
     Write-Host "   Use: auto, imagemagick, graphicsmagick u online" -ForegroundColor Red
     exit 1
 }
@@ -219,9 +219,9 @@ else {
 # Resumen final
 if ($success) {
     Write-Host ""
-    Write-Host "════════════════════════════════════════════" -ForegroundColor Green
-    Write-Host "  ✅ ICO GENERADO EXITOSAMENTE" -ForegroundColor Green
-    Write-Host "════════════════════════════════════════════" -ForegroundColor Green
+    Write-Host "============================================" -ForegroundColor Green
+    Write-Host "  [OK] ICO GENERADO EXITOSAMENTE" -ForegroundColor Green
+    Write-Host "============================================" -ForegroundColor Green
     Write-Host ""
     Write-Host "Próximo paso: Compilar SAE" -ForegroundColor Yellow
     Write-Host "  npm run dist:win" -ForegroundColor Green
@@ -229,8 +229,8 @@ if ($success) {
 }
 else {
     Write-Host ""
-    Write-Host "════════════════════════════════════════════" -ForegroundColor Red
-    Write-Host "  ❌ ERROR AL GENERAR ICO" -ForegroundColor Red
-    Write-Host "════════════════════════════════════════════" -ForegroundColor Red
+    Write-Host "============================================" -ForegroundColor Red
+    Write-Host "  [ERROR] ERROR AL GENERAR ICO" -ForegroundColor Red
+    Write-Host "============================================" -ForegroundColor Red
     exit 1
 }

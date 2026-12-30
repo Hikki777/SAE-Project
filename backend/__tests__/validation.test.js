@@ -77,7 +77,7 @@ describe('Validaciones de Email', () => {
     ];
     
     validEmails.forEach(email => {
-      const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      const regex = /^[^\s@.]+(?:\.[^\s@.]+)*@[^\s@.]+(?:\.[^\s@.]+)+$/;
       expect(regex.test(email)).toBe(true);
     });
   });
@@ -92,7 +92,7 @@ describe('Validaciones de Email', () => {
     ];
     
     invalidEmails.forEach(email => {
-      const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      const regex = /^[^\s@.]+(?:\.[^\s@.]+)*@[^\s@.]+(?:\.[^\s@.]+)+$/;
       expect(regex.test(email)).toBe(false);
     });
   });

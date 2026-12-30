@@ -4,6 +4,35 @@ Todos los cambios notables de este proyecto están documentados en este archivo.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.0.0/),
 versionado según [Semantic Versioning](https://semver.org/lang/es/).
 
+## [Unreleased]
+
+### Seguridad y mantenimiento
+- Aislada la base de datos de pruebas (`prisma/test.db`) a partir de una copia virgen; las pruebas ya no escriben en la base de datos de desarrollo.
+- Corregida la carga del servidor para que al importarse en pruebas no inicie un listener HTTP ni registre manejadores de cierre duplicados.
+- Corregido el identificador de solicitudes en el logger para usar `crypto.randomUUID()` compatible con el backend CommonJS.
+- Añadidas reparaciones de esquema para `fecha_nacimiento` de alumnos y personal en instalaciones con bases antiguas.
+- Actualizados los contratos de pruebas de autenticación, carnets, validación, limitación de solicitudes y salud a la API actual.
+- Corregidas tres operaciones del panel de personal que usaban `axios` sin importarlo; ahora usan el cliente HTTP compartido para sugerir, validar y regenerar carnets.
+- Retiradas condiciones constantes y escapes innecesarios en el panel de asistencias, manteniendo visible el control de ausencias.
+- Corregido el endpoint `GET /api/asistencias/ausentes` para devolver a los alumnos y personal activos ausentes incluso cuando no hay entradas registradas en la fecha (antes retornaba `total: 0, ausentes: []`), y normalizado el formato y parseo de fecha local para evitar desfases UTC.
+- Corregida en `AsistenciasPanel.jsx` la colisión de IDs entre alumnos y personal en el conteo de ausentes (tarjeta, tabla y modal) separando `alumno_id` y `personal_id`, y unificada la consulta de excusas y ausentes con fecha local.
+- Añadidas pruebas de integración para `GET /api/asistencias/ausentes` en `backend/__tests__/asistencias-integration.test.js`.
+- Restaurado `DirectorModal` en `frontend/src/components/settings/DirectorModal.jsx` e importado en `ConfiguracionPanel.jsx` (corrigiendo `ReferenceError` al abrir Configuración).
+- Corregidos errores de lint en `JustificacionesPanel.jsx` (`no-case-declarations`) y declarada la global `__APP_VERSION__` en `frontend/eslint.config.js`.
+- Reemplazados todos los pictogramas y caracteres no ASCII de consola por etiquetas ASCII en `backend/`, `electron/` y `scripts/`, y ampliado `scripts/validate-no-emojis.js` para validar los tres directorios.
+- Eliminadas las consultas redundantes de `alumnos` y `personal` en `Dashboard.jsx` (`fetchStats`), unificando las tarjetas con los totales activos de `GET /api/dashboard/stats` y corrigiendo la fecha local (sin desfase UTC) en `backend/routes/dashboard.js`.
+- Eliminados los 7 scripts de depuración sueltos de `backend/`, las 4 rutas HTML inexistentes en `backend/server.js` y los duplicados `app.json` / `eas.json` de la raíz.
+- Eliminados bloques `catch` vacíos (agregando `console.warn`), variables/imports sin usar y código muerto en `frontend/src/` (`ReportesPanel.jsx`, `JustificacionesPanel.jsx`, `SetupWizard.jsx`, `App.jsx`, `reportGenerator.js`, `exportExcel.js`, `exportPdf.js`, `client.js`, etc.), dejando `frontend` con 0 errores de ESLint.
+- Añadido `.unref()` al temporizador de limpieza de `backend/middlewares/cache.js`.
+- Eliminados archivos y artefactos locales sobrantes (`release/`, `temp/`, `coverage/`, `scratch/`, `dummy.png`, `release_v1.1.9.md`), conservando el código fuente y las bases de datos de desarrollo y pruebas.
+- Sincronizado `prisma/schema.prisma` con `backend/prisma-client/schema.prisma` resolviendo el drift de modelos.
+- Excluido el archivo `.env` local del paquete de instalación; cada instalación genera sus propios secretos en el directorio de datos.
+- Eliminadas las claves JWT/HMAC de reserva conocidas y añadida comparación de firmas QR resistente a diferencias de tiempo.
+- Corregida la identificación del proceso SAE durante la desinstalación y evitado cerrar procesos `node.exe` ajenos.
+- Sincronizada la versión de desarrollo en los manifiestos raíz, frontend y backend (`1.1.11`).
+- Refactorizado el panel de configuración: institucional, usuarios, equipos, control académico, sistema, foto de usuario y navegación lateral ahora están en módulos separados.
+- Mejorada la herramienta de reemplazo y validación de pictogramas en scripts de consola, usando etiquetas ASCII.
+
 ## [1.1.10] — 2026-06-30
 
 ### Añadido

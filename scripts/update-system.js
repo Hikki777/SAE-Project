@@ -22,7 +22,7 @@ function readJsonVersion(filePath) {
 }
 
 async function main() {
-  console.log('🚀 Iniciando proceso de actualización del sistema...');
+  console.log('[INFO] Iniciando proceso de actualización del sistema...');
   let backupPath = null;
   const currentVersion = readJsonVersion(VERSION_FILE) || '1.0.0';
   
@@ -30,23 +30,23 @@ async function main() {
 
   try {
     // 1. Crear Backup
-    console.log('📦 Paso 1: Creando respaldo de seguridad...');
+    console.log('[INFO] Paso 1: Creando respaldo de seguridad...');
     backupPath = await createSystemBackup(SYSTEM_PASSWORD);
     
     // 2. Descargar Actualizaciones (Git Pull)
-    console.log('⬇️ Paso 2: Descargando archivos...');
+    console.log('[INFO] Paso 2: Descargando archivos...');
     try {
       execSync('git pull', { stdio: 'inherit' });
     } catch (e) {
-      console.warn('⚠️ No se pudo ejecutar git pull. Continuando con archivos locales...');
+      console.warn('[WARN] No se pudo ejecutar git pull. Continuando con archivos locales...');
     }
     
     // 3. Instalar Dependencias
-    console.log('📚 Paso 3: Actualizando dependencias...');
+    console.log('[INFO] Paso 3: Actualizando dependencias...');
     try {
         execSync('npm install', { stdio: 'inherit' });
     } catch (e) {
-        console.warn('⚠️ Error en npm install, intentando continuar...');
+        console.warn('[WARN] Error en npm install, intentando continuar...');
     }
     
     // 4. Leer Nueva Versión
@@ -54,28 +54,28 @@ async function main() {
     console.log(`Versión objetivo: ${targetVersion}`);
     
     // 5. Ejecutar Migraciones (manera segura)
-    console.log('🔄 Paso 5: Aplicando migraciones de base de datos...');
+    console.log('[INFO] Paso 5: Aplicando migraciones de base de datos...');
     try {
       execSync('node scripts/safe-migrate.js', { stdio: 'inherit' });
-      console.log('✅ Migraciones aplicadas.');
+      console.log('[OK] Migraciones aplicadas.');
     } catch (e) {
-      console.warn('⚠️ Error en migraciones, pero continuando...');
+      console.warn('[WARN] Error en migraciones, pero continuando...');
     }
     
-    console.log('✅ Actualización completada exitosamente.');
+    console.log('[OK] Actualización completada exitosamente.');
     console.log(`Nueva versión instalada: ${targetVersion}`);
     console.log('Por favor reinicia la aplicación.');
 
   } catch (error) {
-    console.error('❌ Error crítico durante la actualización:', error.message);
+    console.error('[ERROR] Error crítico durante la actualización:', error.message);
     
     if (backupPath) {
-      console.log('⚠️ Iniciando ROLLBACK automático...');
+      console.log('[WARN] Iniciando ROLLBACK automático...');
       try {
         await restoreSystemBackup(backupPath, SYSTEM_PASSWORD);
-        console.log('✅ Sistema restaurado al estado anterior.');
+        console.log('[OK] Sistema restaurado al estado anterior.');
       } catch (restoreError) {
-        console.error('📛 FALLÓ EL ROLLBACK:', restoreError);
+        console.error('[INFO] FALLÓ EL ROLLBACK:', restoreError);
         console.error(`Tus datos están seguros en: ${backupPath}. Contacta soporte.`);
       }
     }

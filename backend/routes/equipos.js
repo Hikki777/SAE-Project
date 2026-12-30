@@ -157,7 +157,7 @@ router.put('/:id/approve', verifyJWT, verifyAdmin, async (req, res) => {
 
     logger.info({ equipo_id: id, aprobado }, '[OK] Estado de aprobación de equipo actualizado');
     
-    // 🔥 FIX: Notificar al cliente vía WebSocket sobre el cambio de estado
+    // [INFO] FIX: Notificar al cliente vía WebSocket sobre el cambio de estado
     const io = req.app.get('io');
     if (io && io.notifyEquipmentApproval) {
       io.notifyEquipmentApproval(id, aprobado);

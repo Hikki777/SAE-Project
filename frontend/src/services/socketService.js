@@ -1,5 +1,4 @@
 import io from 'socket.io-client';
-import client from '../api/client';
 
 class SocketService {
   constructor() {

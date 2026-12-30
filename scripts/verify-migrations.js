@@ -14,22 +14,22 @@ let checks = { passed: 0, failed: 0, warnings: 0 };
 
 function check(name, condition, errorMsg = '') {
   if (condition) {
-    console.log(`✅ ${name}`);
+    console.log(`[OK] ${name}`);
     checks.passed++;
   } else {
-    console.log(`❌ ${name}: ${errorMsg}`);
+    console.log(`[ERROR] ${name}: ${errorMsg}`);
     checks.failed++;
   }
 }
 
 function warn(name, condition, warnMsg = '') {
   if (condition) {
-    console.log(`⚠️  ${name}: ${warnMsg}`);
+    console.log(`[WARN]  ${name}: ${warnMsg}`);
     checks.warnings++;
   }
 }
 
-console.log('🔍 Verificando configuración de migraciones seguras...\n');
+console.log('[INFO] Verificando configuración de migraciones seguras...\n');
 
 // 1. Verificar safe-migrate.js existe
 const safeMigrateExists = fs.existsSync(path.join(ROOT, 'scripts', 'safe-migrate.js'));
@@ -116,15 +116,15 @@ warn(
 
 // 9. Salida final
 console.log('\n' + '='.repeat(50));
-console.log(`✅ Pasadas: ${checks.passed}`);
-if (checks.warnings > 0) console.log(`⚠️  Advertencias: ${checks.warnings}`);
-if (checks.failed > 0) console.log(`❌ Fallidas: ${checks.failed}`);
+console.log(`[OK] Pasadas: ${checks.passed}`);
+if (checks.warnings > 0) console.log(`[WARN]  Advertencias: ${checks.warnings}`);
+if (checks.failed > 0) console.log(`[ERROR] Fallidas: ${checks.failed}`);
 
 if (checks.failed === 0) {
-  console.log('\n✅ ¡Configuración correcta! El problema está resuelto.');
+  console.log('\n[OK] ¡Configuración correcta! El problema está resuelto.');
   console.log('   Las migraciones ahora son seguras y no borrarán tus datos.');
   process.exit(0);
 } else {
-  console.log('\n❌ Hay problemas en la configuración. Revisa arriba.');
+  console.log('\n[ERROR] Hay problemas en la configuración. Revisa arriba.');
   process.exit(1);
 }
