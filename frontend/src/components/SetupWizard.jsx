@@ -9,6 +9,50 @@ import PasswordStrengthIndicator from './PasswordStrengthIndicator';
 import GenderAvatar from './GenderAvatar';
 import WebcamCaptureModal from './WebcamCaptureModal';
 
+const GRADOS_BASE = [
+  '1ro. Primaria', '2do. Primaria', '3ro. Primaria', '4to. Primaria', '5to. Primaria', '6to. Primaria',
+  '1ro. Básico', '2do. Básico', '3ro. Básico',
+  '4to. Diversificado/Carrera', '5to. Diversificado/Carrera', '6to. Diversificado/Carrera'
+];
+
+function convertIcoToPng(file) {
+  return new Promise((resolve, reject) => {
+    const objectUrl = URL.createObjectURL(file);
+    const image = new Image();
+
+    image.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = image.naturalWidth || image.width;
+      canvas.height = image.naturalHeight || image.height;
+      const context = canvas.getContext('2d');
+
+      if (!context) {
+        URL.revokeObjectURL(objectUrl);
+        reject(new Error('No se pudo preparar el canvas para convertir el ICO.'));
+        return;
+      }
+
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      canvas.toBlob((blob) => {
+        URL.revokeObjectURL(objectUrl);
+        if (!blob) {
+          reject(new Error('No se pudo convertir el ICO a PNG.'));
+          return;
+        }
+
+        resolve(new File([blob], file.name.replace(/\.ico$/i, '.png'), { type: 'image/png' }));
+      }, 'image/png');
+    };
+
+    image.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      reject(new Error('El navegador no pudo leer el archivo ICO.'));
+    };
+
+    image.src = objectUrl;
+  });
+}
+
 export default function SetupWizard({ onComplete }) {
   const navigate = useNavigate();
   const [step, setStep] = useState(0); // 0: Mode Selection
@@ -19,6 +63,14 @@ export default function SetupWizard({ onComplete }) {
   const [showConnectionModal, setShowConnectionModal] = useState(false);
   const [connectionError, setConnectionError] = useState('');
   const [masterKey, setMasterKey] = useState(null);
+  const [gradosConfigurados, setGradosConfigurados] = useState(GRADOS_BASE);
+  const [nuevoGrado, setNuevoGrado] = useState('');
+  const [jornadasConfiguradas, setJornadasConfiguradas] = useState([
+    { nombre: 'Diario Matutina', dias_activos: ['lunes', 'martes', 'miercoles', 'jueves', 'viernes'], modalidad: 'Presencial' },
+    { nombre: 'Fin de Semana', dias_activos: ['sabado', 'domingo'], modalidad: 'Presencial' }
+  ]);
+  const [nuevaJornada, setNuevaJornada] = useState('');
+  const [nuevaJornadaDias, setNuevaJornadaDias] = useState([]);
   
   // Estados para aprobación de equipo cliente
   const [pollingInterval, setPollingInterval] = useState(null);
@@ -111,23 +163,55 @@ export default function SetupWizard({ onComplete }) {
     }
   };
 
-  const handleLogoChange = (e) => {
+  const handleLogoChange = async (e) => {
     const file = e.target.files[0];
     if (file) {
-      if (file.size > 5 * 1024 * 1024) { // Max 5MB
-        toast.error('El archivo es muy grande (Max 5MB)');
+      const supportedLogoTypes = [
+        'image/png',
+        'image/jpeg',
+        'image/jpg',
+        'image/webp',
+        'image/gif',
+        'image/svg+xml',
+        'image/avif'
+      ];
+      const isIco = file.type === 'image/x-icon' ||
+        file.type === 'image/vnd.microsoft.icon' ||
+        /\.ico$/i.test(file.name);
+
+      if (!isIco && !supportedLogoTypes.includes(file.type)) {
+        toast.error('Formato de logo no compatible. Usa PNG, JPG, WEBP, GIF, SVG, AVIF o ICO.');
+        e.target.value = '';
         return;
       }
+
+      if (file.size > 5 * 1024 * 1024) { // Max 5MB
+        toast.error('El archivo es muy grande (Max 5MB)');
+        e.target.value = '';
+        return;
+      }
+
+      let logoFile = file;
+      if (isIco) {
+        try {
+          logoFile = await convertIcoToPng(file);
+        } catch (error) {
+          toast.error(error.message || 'No se pudo convertir el archivo ICO.');
+          e.target.value = '';
+          return;
+        }
+      }
+
       const reader = new FileReader();
       reader.onloadend = () => {
         setLogoPreview(reader.result);
         setFormData(prev => ({ 
           ...prev, 
           logo_base64: reader.result, // For preview
-          logo_file: file
+          logo_file: logoFile
         }));
       };
-      reader.readAsDataURL(file);
+      reader.readAsDataURL(logoFile);
     }
   };
 
@@ -368,6 +452,8 @@ export default function SetupWizard({ onComplete }) {
 
       // Append margin as integer
       dataToSend.append('margen_puntualidad_min', parseInt(formData.margen_puntualidad_min || 5));
+      dataToSend.append('grados_configurados', JSON.stringify(gradosConfigurados));
+      dataToSend.append('jornadas_configuradas', JSON.stringify(jornadasConfiguradas));
 
       // Append Directors (JSON string) - BEFORE FILES
       console.log('Appending directors...', directores);
@@ -786,7 +872,7 @@ export default function SetupWizard({ onComplete }) {
                     <div className="border-2 border-dashed border-white/10 rounded-xl p-6 text-center hover:bg-accent/5 hover:border-accent/50 transition-all cursor-pointer relative group backdrop-blur-sm bg-white/5">
                       <input
                         type="file"
-                        accept="image/*"
+                        accept="image/png,image/jpeg,image/jpg,image/webp,image/gif,image/svg+xml,image/avif,image/x-icon,image/vnd.microsoft.icon,.ico"
                         onChange={handleLogoChange}
                         className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
                         required={!formData.logo_base64}
@@ -807,6 +893,158 @@ export default function SetupWizard({ onComplete }) {
                           <p className="text-[10px] mt-1 text-white/30 font-medium">Soporta PNG, JPG</p>
                         </div>
                       )}
+                    </div>
+                  </div>
+
+                  <div className="border border-white/10 rounded-xl p-5 bg-white/5">
+                    <label className="block text-sm font-medium text-text-primary mb-1">Grados académicos de la institución</label>
+                    <p className="text-xs text-text-muted mb-4">
+                      Seleccione los grados que maneja la institución. Puede agregar nombres personalizados para primaria acelerada, básicos por madurez, carreras por madurez u otros programas autorizados.
+                    </p>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-4">
+                      {GRADOS_BASE.map((grado) => (
+                        <label key={grado} className="flex items-center gap-2 text-sm text-text-primary bg-black/20 rounded-lg px-3 py-2 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={gradosConfigurados.includes(grado)}
+                            onChange={() => setGradosConfigurados((prev) => prev.includes(grado)
+                              ? prev.filter((item) => item !== grado)
+                              : [...prev, grado])}
+                            className="w-4 h-4"
+                          />
+                          <span>{grado}</span>
+                        </label>
+                      ))}
+                      {gradosConfigurados.filter((grado) => !GRADOS_BASE.includes(grado)).map((grado) => (
+                        <label key={grado} className="flex items-center gap-2 text-sm text-text-primary bg-emerald-500/10 rounded-lg px-3 py-2 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked
+                            onChange={() => setGradosConfigurados((prev) => prev.filter((item) => item !== grado))}
+                            className="w-4 h-4"
+                          />
+                          <span>{grado}</span>
+                        </label>
+                      ))}
+                    </div>
+
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        value={nuevoGrado}
+                        onChange={(e) => setNuevoGrado(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            const grado = nuevoGrado.trim();
+                            if (grado) {
+                              setGradosConfigurados((prev) => prev.includes(grado) ? prev : [...prev, grado]);
+                              setNuevoGrado('');
+                            }
+                          }
+                        }}
+                        placeholder="Ej: Primaria Acelerada, Bachillerato por Madurez"
+                        className="flex-1 px-3 py-2 border border-white/10 rounded-lg bg-[#020617] text-text-primary"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const grado = nuevoGrado.trim();
+                          if (grado) {
+                            setGradosConfigurados((prev) => prev.includes(grado) ? prev : [...prev, grado]);
+                            setNuevoGrado('');
+                          }
+                        }}
+                        className="px-4 py-2 rounded-lg bg-accent text-[#020617] font-bold"
+                      >
+                        Agregar
+                      </button>
+                    </div>
+
+                    <p className="text-xs text-text-muted mt-3">
+                      Los grados personalizados se guardan por institución. Los alumnos existentes conservan sus grados actuales.
+                    </p>
+                  </div>
+
+                  <div className="border border-white/10 rounded-xl p-5 bg-white/5">
+                    <label className="block text-sm font-medium text-text-primary mb-1">Jornadas y días activos</label>
+                    <p className="text-xs text-text-muted mb-4">
+                      Configure las jornadas reales de la institución. Los alumnos solo aparecerán como ausentes en los días activos de su jornada.
+                    </p>
+
+                    <div className="space-y-3 mb-4">
+                      {jornadasConfiguradas.map((jornada, index) => (
+                        <div key={`${jornada.nombre}-${index}`} className="bg-black/20 rounded-lg p-3">
+                          <div className="flex items-center justify-between mb-2">
+                            <span className="font-semibold text-text-primary">{jornada.nombre}</span>
+                            <button
+                              type="button"
+                              onClick={() => setJornadasConfiguradas((prev) => prev.filter((_, itemIndex) => itemIndex !== index))}
+                              className="text-xs text-red-300 hover:text-red-200"
+                            >
+                              Eliminar
+                            </button>
+                          </div>
+                          <div className="flex flex-wrap gap-2">
+                            {['lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo'].map((dia) => (
+                              <label key={dia} className="flex items-center gap-1 text-xs text-text-primary capitalize">
+                                <input
+                                  type="checkbox"
+                                  checked={jornada.dias_activos.includes(dia)}
+                                  onChange={() => setJornadasConfiguradas((prev) => prev.map((item, itemIndex) => itemIndex === index
+                                    ? { ...item, dias_activos: item.dias_activos.includes(dia)
+                                      ? item.dias_activos.filter((current) => current !== dia)
+                                      : [...item.dias_activos, dia] }
+                                    : item))}
+                                />
+                                {dia}
+                              </label>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="border-t border-white/10 pt-4">
+                      <label className="block text-xs text-text-muted mb-2">Agregar jornada personalizada</label>
+                      <input
+                        type="text"
+                        value={nuevaJornada}
+                        onChange={(e) => setNuevaJornada(e.target.value)}
+                        placeholder="Ej: Semipresencial, Virtual, Fin de Semana Sábado"
+                        className="w-full px-3 py-2 border border-white/10 rounded-lg bg-[#020617] text-text-primary mb-3"
+                      />
+                      <div className="flex flex-wrap gap-2 mb-3">
+                        {['lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo'].map((dia) => (
+                          <label key={dia} className="flex items-center gap-1 text-xs text-text-primary capitalize">
+                            <input
+                              type="checkbox"
+                              checked={nuevaJornadaDias.includes(dia)}
+                              onChange={() => setNuevaJornadaDias((prev) => prev.includes(dia)
+                                ? prev.filter((current) => current !== dia)
+                                : [...prev, dia])}
+                            />
+                            {dia}
+                          </label>
+                        ))}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const nombre = nuevaJornada.trim();
+                          if (nombre && nuevaJornadaDias.length > 0) {
+                            setJornadasConfiguradas((prev) => prev.some((item) => item.nombre.toLowerCase() === nombre.toLowerCase())
+                              ? prev
+                              : [...prev, { nombre, dias_activos: nuevaJornadaDias, modalidad: 'Presencial' }]);
+                            setNuevaJornada('');
+                            setNuevaJornadaDias([]);
+                          }
+                        }}
+                        className="px-4 py-2 rounded-lg bg-accent text-[#020617] font-bold"
+                      >
+                        Agregar jornada
+                      </button>
                     </div>
                   </div>
 

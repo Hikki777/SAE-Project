@@ -6,6 +6,7 @@ const tabs = [
   { id: 'institucion', label: 'Institucional', icon: Building2 },
   { id: 'usuarios', label: 'Gestión de Usuarios', icon: Users },
   { id: 'equipos', label: 'Red / Equipos', icon: Server },
+  { id: 'configuracion-academica', label: 'Configuración Académica', icon: FileText },
   { id: 'academico', label: 'Control Académico', icon: FileText },
   { id: 'sistema', label: 'Sistema y Reset', icon: Trash2 },
 ];

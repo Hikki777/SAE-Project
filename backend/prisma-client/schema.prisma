@@ -9,29 +9,44 @@ datasource db {
 }
 
 model Institucion {
-  id                      Int      @id @default(autoincrement())
+  id                      Int                  @id @default(autoincrement())
   nombre                  String
   logo_base64             String?
   logo_path               String?
   horario_inicio          String?
   horario_salida          String?
-  margen_puntualidad_min  Int      @default(5)
+  margen_puntualidad_min  Int                  @default(5)
   direccion               String?
   pais                    String?
   departamento            String?
   municipio               String?
   email                   String?
   telefono                String?
-  ciclo_escolar           Int      @default(2026)
-  inicializado            Boolean  @default(false)
-  carnet_counter_global   Int      @default(0)
-  carnet_counter_personal Int      @default(0)
-  carnet_counter_alumnos  Int      @default(0)
-  creado_en               DateTime @default(now())
-  actualizado_en          DateTime @updatedAt
+  ciclo_escolar           Int                  @default(2026)
+  grados_configurados     String?
+  inicializado            Boolean              @default(false)
+  carnet_counter_global   Int                  @default(0)
+  carnet_counter_personal Int                  @default(0)
+  carnet_counter_alumnos  Int                  @default(0)
+  creado_en               DateTime             @default(now())
+  actualizado_en          DateTime             @updatedAt
   master_recovery_key     String?
+  jornadas                JornadaConfigurada[]
 
   @@map("institucion")
+}
+
+model JornadaConfigurada {
+  id             Int         @id @default(autoincrement())
+  institucion_id Int         @default(1)
+  nombre         String
+  dias_activos   String
+  modalidad      String      @default("Presencial")
+  activa         Boolean     @default(true)
+  institucion    Institucion @relation(fields: [institucion_id], references: [id], onDelete: Cascade)
+
+  @@unique([institucion_id, nombre])
+  @@map("jornadas_configuradas")
 }
 
 model Alumno {

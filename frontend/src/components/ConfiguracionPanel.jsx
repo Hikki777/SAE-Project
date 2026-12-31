@@ -13,6 +13,7 @@ import UserPhoto from './settings/UserPhoto';
 import SettingsSidebar from './settings/SettingsSidebar';
 import EquipoSettings from './settings/EquipoSettings';
 import ControlAcademicoSettings from './settings/ControlAcademicoSettings';
+import ConfiguracionAcademicaSettings from './settings/ConfiguracionAcademicaSettings';
 import SistemaSettings from './settings/SistemaSettings';
 import InstitucionSettings from './settings/InstitucionSettings';
 import UsuarioSettings from './settings/UsuarioSettings';
@@ -617,6 +618,9 @@ export default function ConfiguracionPanel() {
             )}
             {activeTab === 'academico' && (
               <ControlAcademicoSettings key="academico" />
+            )}
+            {activeTab === 'configuracion-academica' && (
+              <ConfiguracionAcademicaSettings key="configuracion-academica" />
             )}
             {activeTab === 'sistema' && (
               <SistemaSettings key="sistema" currentUser={currentUser} />

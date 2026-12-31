@@ -8,7 +8,9 @@ const fs = require('fs-extra');
 const path = require('path');
 const { logger } = require('../utils/logger');
 
-const SETUP_CONFIG_PATH = path.join(process.env.APPDATA || process.env.HOME, 'SAE', 'setup-state.json');
+const setupStateDir = process.env.SAE_SETUP_STATE_DIR
+  || path.join(process.env.APPDATA || process.env.HOME, 'SAE');
+const SETUP_CONFIG_PATH = path.join(setupStateDir, 'setup-state.json');
 
 const DEFAULT_SETUP_STATE = {
   version: '1.0.0',

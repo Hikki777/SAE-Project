@@ -17,6 +17,7 @@ Esta carpeta contiene toda la documentación técnica y de usuario del Sistema d
 
 ### Documentación Específica
 - [`PANEL_METRICAS.md`](./PANEL_METRICAS.md) - Documentación del panel de métricas
+- [`REGISTRO_CAMBIOS_2026-12-30.md`](./REGISTRO_CAMBIOS_2026-12-30.md) - Registro técnico de Setup, ICO, grados, carreras, jornadas, configuración académica y Prisma
 
 ### Releases
 - [`releases/`](./releases/) - Notas de lanzamiento de cada versión
@@ -26,9 +27,9 @@ Esta carpeta contiene toda la documentación técnica y de usuario del Sistema d
 ## 🔗 Enlaces Rápidos
 
 - **README Principal:** [`../README.md`](../README.md)
-- **Repositorio GitHub:** https://github.com/Hikki777/SAE-Project
+- **Repositorio GitHub:** [Hikki777/SAE-Project](https://github.com/Hikki777/SAE-Project)
 
 ---
 
-**SAE Project v1.1.3 HOTFIX** - Sistema de Administración Educativa para Guatemala 🇬🇹  
-*Última actualización de documentación: Abril 2026*
+**SAE Project v1.1.11** - Sistema de Administración Educativa para Guatemala  
+*Última actualización de documentación: 30 de diciembre de 2026*

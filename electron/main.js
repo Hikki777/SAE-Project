@@ -5,6 +5,9 @@ const { spawn } = require("child_process");
 const http = require("http");
 const fs = require("fs-extra");
 const os = require("os");
+const packageJson = require("../package.json");
+
+const isStableFreshBuild = packageJson.saeBuildMode === "stable-fresh";
 
 // SetupStateService — detecta primera ejecución y controla el SetupWizard
 // Se importa aquí para que los handlers IPC estén disponibles antes de whenReady
@@ -38,7 +41,7 @@ ipcMain.handle('setup:should-show', async () => {
 ipcMain.handle('setup:complete', async () => {
   if (!SetupStateService) return { success: false, error: 'Service unavailable' };
   try {
-    await SetupStateService.markSetupComplete();
+    await SetupStateService.markSetupWizardCompleted();
     return { success: true };
   } catch (err) {
     console.error('[IPC] Error en setup:complete:', err.message);
@@ -62,7 +65,10 @@ ipcMain.handle('setup:get-state', async () => {
 // ---------------------------------------------
 // Forzar userData a %APPDATA%\SAE — nombre simple sin espacios ni acentos
 // Se hace fuera de whenReady para evitar que Electron cree la carpeta 'sae-project' por defecto
-app.setPath("userData", path.join(app.getPath("appData"), "SAE"));
+app.setPath(
+  "userData",
+  path.join(app.getPath("appData"), isStableFreshBuild ? "SAE-Test" : "SAE"),
+);
 
 // Función auxiliar para validar y crear directorios con verificación de permisos
 function ensureDataDirectories() {
@@ -362,6 +368,8 @@ async function startBackend() {
     RESOURCES_PATH: resourcesPath,
     SAE_DATA_DIR: userDataPath, // ← NUEVO: directorio escribible AppData\SAE
     LOGS_PATH: path.join(userDataPath, "logs"), // ← FIX: asegurar logs en AppData
+    SAE_FRESH_BUILD: isStableFreshBuild ? "1" : "0",
+    SAE_SETUP_STATE_DIR: userDataPath,
     DATABASE_URL: `file:${dbUrlPath}`, // ← FIX: forward slashes en la ruta
     PRISMA_SCHEMA_PATH: path.join(resourcesPath, "prisma", "schema.prisma"),
     PRISMA_QUERY_ENGINE_LIBRARY: fs.existsSync(prismaEngine)

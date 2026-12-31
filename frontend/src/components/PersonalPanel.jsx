@@ -6,13 +6,14 @@ import { Users, Plus, Edit, Trash2, Download, Search, Filter, X, User, QrCode, B
 import WebcamCaptureModal from './WebcamCaptureModal';
 import toast from 'react-hot-toast';
 import client, { BASE_URL } from '../api/client';
-import { qrAPI } from '../api/endpoints';
 import GenderAvatar from './GenderAvatar';
 import { TableSkeleton } from './LoadingSpinner';
 import { Card } from './ui/Card';
 import { Button } from './ui/Button';
 import { PageHeader } from './ui/PageHeader';
 import ImportModal from './ImportModal';
+import { institucionAPI, qrAPI } from '../api/endpoints';
+import { CARRERAS_MINEDUC_NOMBRES } from '../data/carrerasMineduc';
 
 
 
@@ -118,7 +119,6 @@ export default function PersonalPanel() {
 
   useEffect(() => {
     fetchPersonal();
-    generarGrados();
   }, []);
 
   // Load QR when preview modal opens
@@ -153,8 +153,12 @@ export default function PersonalPanel() {
   const fetchPersonal = async () => {
     setLoading(true);
     try {
-      const response = await client.get('/docentes');
-      setPersonal(response.data.personal || []);
+      const [personalResponse, institucionResponse] = await Promise.all([
+        client.get('/docentes'),
+        institucionAPI.get().catch(() => ({ data: {} }))
+      ]);
+      setPersonal(personalResponse.data.personal || []);
+      generarGrados(institucionResponse.data?.grados_configurados);
     } catch (error) {
       toast.error('Error al cargar personal: ' + (error.response?.data?.error || error.message));
     } finally {
@@ -162,13 +166,19 @@ export default function PersonalPanel() {
     }
   };
 
-  const generarGrados = () => {
-    const grados = [
+  const generarGrados = (gradosConfigurados) => {
+    const gradosPorDefecto = [
       '1ro. Primaria', '2do. Primaria', '3ro. Primaria', '4to. Primaria', '5to. Primaria', '6to. Primaria',
       '1ro. Básico', '2do. Básico', '3ro. Básico',
       '4to. Diversificado', '5to. Diversificado', 'Graduandos'
     ];
-    setPosiblesGrados(grados);
+
+    try {
+      const configurados = gradosConfigurados ? JSON.parse(gradosConfigurados) : [];
+      setPosiblesGrados(Array.isArray(configurados) && configurados.length > 0 ? configurados : gradosPorDefecto);
+    } catch {
+      setPosiblesGrados(gradosPorDefecto);
+    }
   };
 
   // Fetch next carnet preview based on cargo
@@ -1211,6 +1221,7 @@ export default function PersonalPanel() {
                     <div className="mb-2">
                         <input
                         type="text"
+                        list="sugerencias-curso-personal"
                         value={cursoInput}
                         onChange={(e) => setCursoInput(e.target.value)}
                         onKeyDown={(e) => {
@@ -1302,6 +1313,12 @@ export default function PersonalPanel() {
         </div>,
         document.body
       )}
+      <datalist id="sugerencias-curso-personal">
+        {[...new Set([...posiblesGrados, ...CARRERAS_MINEDUC_NOMBRES])].map((sugerencia) => (
+          <option key={sugerencia} value={sugerencia} />
+        ))}
+      </datalist>
+
       {/* Modal de Cursos */}
       {showCursosModal && (selectedDocenteCursos || showCursosModal.cursos) && createPortal(
         <AnimatePresence>
@@ -1346,6 +1363,7 @@ export default function PersonalPanel() {
                     </label>
                     <input
                       type="text"
+                      list="sugerencias-curso-personal"
                       value={cursoInput}
                       onChange={(e) => setCursoInput(e.target.value)}
                       onKeyDown={(e) => {

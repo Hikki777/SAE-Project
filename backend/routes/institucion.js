@@ -141,7 +141,9 @@ router.post(
         admin_cargo,
         admin_jornada,
         municipio,
-        directores // Expecting JSON string
+        directores, // Expecting JSON string
+        grados_configurados,
+        jornadas_configuradas
       } = req.body;
 
       const debugBody = { ...req.body };
@@ -201,7 +203,8 @@ router.post(
           margen_puntualidad_min: margen ? parseInt(margen) : 5,
           master_recovery_key: masterRecoveryKeyHash, // Guardar HASH, no texto plano
           inicializado: true,
-          ciclo_escolar: req.body.ciclo_escolar ? parseInt(req.body.ciclo_escolar) : new Date().getFullYear()
+          ciclo_escolar: req.body.ciclo_escolar ? parseInt(req.body.ciclo_escolar) : new Date().getFullYear(),
+          grados_configurados: grados_configurados || null
         };
 
         if (logoPath) {
@@ -213,6 +216,28 @@ router.post(
           update: institucionData,
           create: { id: 1, ...institucionData },
         });
+
+        let jornadas = [];
+        try {
+          jornadas = jornadas_configuradas ? JSON.parse(jornadas_configuradas) : [];
+        } catch {
+          jornadas = [];
+        }
+
+        if (Array.isArray(jornadas) && jornadas.length > 0) {
+          await tx.jornadaConfigurada.deleteMany({ where: { institucion_id: 1 } });
+          await tx.jornadaConfigurada.createMany({
+            data: jornadas
+              .filter((jornada) => jornada?.nombre && Array.isArray(jornada?.dias_activos))
+              .map((jornada) => ({
+                institucion_id: 1,
+                nombre: jornada.nombre.trim(),
+                dias_activos: JSON.stringify(jornada.dias_activos),
+                modalidad: jornada.modalidad || 'Presencial',
+                activa: true
+              }))
+          });
+        }
 
         // 2. Crear Admin
         const hash_pass = await bcrypt.hash(admin_password, 10);
@@ -318,6 +343,14 @@ router.post(
       res.json({ success: true, masterRecoveryKey });
     } catch (error) {
       logger.error('Error en inicialización:', error);
+
+      if (error?.message?.includes('unsupported image format')) {
+        return res.status(400).json({
+          error: 'Formato de imagen no compatible',
+          detalle: 'Usa PNG, JPG, WEBP, GIF, SVG o AVIF. HEIC/HEIF no es compatible con el procesador de imágenes.',
+        });
+      }
+
       res.status(500).json({
         error: 'Error al inicializar el sistema',
         detalle: error.message,
@@ -325,6 +358,64 @@ router.post(
     }
   }
 );
+
+// GET /api/institucion/jornadas - Jornadas configuradas por institución
+router.get('/jornadas', async (req, res) => {
+  try {
+    const jornadas = await prisma.jornadaConfigurada.findMany({
+      where: { institucion_id: 1, activa: true },
+      orderBy: { id: 'asc' }
+    });
+    res.json(jornadas);
+  } catch (error) {
+    logger.error({ err: error }, '[ERROR] Error obteniendo jornadas configuradas');
+    res.status(500).json({ error: 'Error obteniendo jornadas configuradas' });
+  }
+});
+
+// PUT /api/institucion/academic-config - Configuración académica editable
+router.put('/academic-config', async (req, res) => {
+  try {
+    let grados = [];
+    let jornadas = [];
+
+    try { grados = JSON.parse(req.body.grados_configurados || '[]'); } catch { grados = []; }
+    try { jornadas = JSON.parse(req.body.jornadas_configuradas || '[]'); } catch { jornadas = []; }
+
+    if (!Array.isArray(grados) || !Array.isArray(jornadas)) {
+      return res.status(400).json({ error: 'Configuración académica inválida' });
+    }
+
+    await prisma.$transaction(async (tx) => {
+      await tx.institucion.update({
+        where: { id: 1 },
+        data: { grados_configurados: JSON.stringify(grados) }
+      });
+
+      await tx.jornadaConfigurada.deleteMany({ where: { institucion_id: 1 } });
+      const validas = jornadas.filter((jornada) =>
+        jornada?.nombre && Array.isArray(jornada?.dias_activos) && jornada.dias_activos.length > 0
+      );
+
+      if (validas.length > 0) {
+        await tx.jornadaConfigurada.createMany({
+          data: validas.map((jornada) => ({
+            institucion_id: 1,
+            nombre: jornada.nombre.trim(),
+            dias_activos: JSON.stringify(jornada.dias_activos),
+            modalidad: jornada.modalidad || 'Presencial',
+            activa: true
+          }))
+        });
+      }
+    });
+
+    res.json({ success: true });
+  } catch (error) {
+    logger.error({ err: error }, '[ERROR] Error guardando configuración académica');
+    res.status(500).json({ error: 'Error guardando configuración académica', detalle: error.message });
+  }
+});
 
 // PUT /api/institucion - Actualizar datos de la institución
 router.put('/', upload.fields([{ name: 'logo', maxCount: 1 }]), async (req, res) => {

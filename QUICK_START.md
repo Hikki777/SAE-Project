@@ -11,9 +11,9 @@
 Instala estos programas **antes** de clonar el repositorio:
 
 | Herramienta | Versión mínima | Enlace |
-|-------------|---------------|--------|
-| **Node.js** | 18.x o superior | https://nodejs.org/en/download |
-| **Git** | Cualquier versión reciente | https://git-scm.com/downloads |
+| --- | --- | --- |
+| **Node.js** | 18.x o superior | [Node.js](https://nodejs.org/en/download) |
+| **Git** | Cualquier versión reciente | [Git](https://git-scm.com/downloads) |
 
 > ⚠️ Durante la instalación de Node.js, asegúrate de que la opción **"Add to PATH"** está marcada. Reinicia la terminal después de instalar.
 
@@ -27,26 +27,32 @@ git --version    # Cualquier versión
 
 ---
 
-### Pasos para clonar y configurar
+### Pasos para hacer Fork, clonar y configurar
 
-```bash
-# 1. Clonar el repositorio
-git clone https://github.com/Hikki777/SAE-Project.git
+```powershell
+# 1. En GitHub, pulsa Fork en https://github.com/Hikki777/SAE-Project
+# 2. Clona tu fork
+git clone https://github.com/TU_USUARIO/SAE-Project.git
 cd SAE-Project
 
-# 2. Instalar dependencias del proyecto raíz (Electron + Backend)
-npm install
+# 3. Configura upstream
+git remote add upstream https://github.com/Hikki777/SAE-Project.git
+git fetch upstream
 
-# 3. Instalar dependencias del frontend
-cd frontend
-npm install
-cd ..
+# 4. Instalar, crear .env, generar Prisma y aplicar migraciones
+npm run setup
 
-# 4. Generar el cliente de Prisma (base de datos)
-npm run prisma:generate
+# 5. Iniciar Electron dev
+npm run electron:silent
+```
 
-# 5. Iniciar la aplicación
-npm run electron
+`npm run setup` instala dependencias raíz/frontend, crea `.env` desde `.env.example` si falta, genera Prisma Client y aplica migraciones.
+
+Para ejecutar Prisma con la versión local 5.22 sin resolver otra versión:
+
+```powershell
+npx --no-install prisma generate --schema=prisma/schema.prisma
+npx --no-install prisma migrate deploy --schema=prisma/schema.prisma
 ```
 
 > 💡 La primera vez que se inicia, aparecerá el **Asistente de Configuración** para ingresar datos de la institución.
@@ -57,9 +63,10 @@ npm run electron
 
 #### "Cannot find module 'prisma'"
 ```bash
-npm run prisma:generate
+npx --no-install prisma generate --schema=prisma/schema.prisma
 # Si sigue fallando:
-npx prisma generate
+npm install
+npx --no-install prisma generate --schema=prisma/schema.prisma
 ```
 
 #### "Error: Cannot find module '../frontend/dist'"
@@ -152,8 +159,8 @@ Solución: El backend no se inició correctamente
 ```
 npm run electron
 ├─ Backend (puerto dinámico en producción, 5000 en dev)
-│  └─ Base de datos: %APPDATA%\SAE\sae.db (producción)
-│  └─                ./prisma/dev.db     (desarrollo)
+│  └─ Base de datos: %APPDATA%\SAE\prisma\dev.db (producción)
+│  └─                ./prisma/dev.db             (desarrollo)
 │  ├─ API: http://localhost:[PUERTO]/api
 │  └─ Logs: AppData/SAE/logs/backend.log
 │
@@ -191,7 +198,7 @@ npm run prisma:studio
 npm run db:reset
 
 # Generar cliente Prisma (después de cambios en schema)
-npm run prisma:generate
+npx --no-install prisma generate --schema=prisma/schema.prisma
 ```
 
 ---
@@ -200,9 +207,9 @@ npm run prisma:generate
 
 | Componente | URL / Ruta | Propósito |
 | :--- | :--- | :--- |
-| Backend | http://localhost:[PORT] | API REST (Dinámico) |
-| API Health | http://localhost:[PORT]/api/health | Verificar backend |
-| Documentación| /api-docs | Swagger UI (Dev) |
+| Backend | `http://localhost:[PORT]` | API REST (Dinámico) |
+| API Health | `http://localhost:[PORT]/api/health` | Verificar backend |
+| Documentación | `/api-docs` | Swagger UI (Dev) |
 | Uploads | /api/uploads | Archivos estáticos |
 | Electron | `file://` | Aplicación de escritorio |
 
@@ -253,7 +260,7 @@ VITE v6.x.x  ready in xxxx ms
 - [ ] `node --version` muestra v18+
 - [ ] `npm install` en raíz completó sin errores
 - [ ] `cd frontend && npm install` completó sin errores
-- [ ] `npm run prisma:generate` completó sin errores
+- [ ] `npx --no-install prisma generate --schema=prisma/schema.prisma` completó sin errores
 - [ ] `npm run electron` se ejecuta
 - [ ] Ventana de Electron se abre en 5-10 segundos
 - [ ] `curl http://localhost:5000/api/health` retorna JSON

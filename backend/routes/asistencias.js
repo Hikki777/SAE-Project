@@ -380,6 +380,39 @@ function formatLocalDate(date) {
   return `${y}-${m}-${d}`;
 }
 
+function normalizeJornada(value) {
+  return String(value || 'Matutina')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function deberiaAsistir(jornada, dia, jornadasConfiguradas) {
+  const jornadaNormalizada = normalizeJornada(jornada);
+  const configurada = jornadasConfiguradas.get(jornadaNormalizada);
+
+  if (configurada) {
+    return configurada.dias_activos.includes(dia);
+  }
+
+  if (jornadaNormalizada.includes('fin de semana')) {
+    if (jornadaNormalizada.includes('sabado')) return dia === 'sabado';
+    if (jornadaNormalizada.includes('domingo')) return dia === 'domingo';
+    return dia === 'sabado' || dia === 'domingo';
+  }
+
+  if (jornadaNormalizada.includes('matutina') ||
+      jornadaNormalizada.includes('vespertina') ||
+      jornadaNormalizada.includes('nocturna') ||
+      jornadaNormalizada.includes('diario')) {
+    return ['lunes', 'martes', 'miercoles', 'jueves', 'viernes'].includes(dia);
+  }
+
+  return ['lunes', 'martes', 'miercoles', 'jueves', 'viernes'].includes(dia);
+}
+
 /**
  * GET /api/asistencias/ausentes
  * Detectar personas que no marcaron asistencia en una fecha específica
@@ -413,6 +446,25 @@ router.get('/ausentes', async (req, res) => {
       fechaFin = new Date();
       fechaFin.setHours(23, 59, 59, 999);
     }
+
+    const jornadasConfiguradasRows = await prisma.jornadaConfigurada.findMany({
+      where: { activa: true },
+      select: { nombre: true, dias_activos: true }
+    });
+
+    const jornadasConfiguradas = new Map();
+    jornadasConfiguradasRows.forEach((jornada) => {
+      try {
+        const diasActivos = JSON.parse(jornada.dias_activos);
+        jornadasConfiguradas.set(normalizeJornada(jornada.nombre), {
+          dias_activos: Array.isArray(diasActivos) ? diasActivos : []
+        });
+      } catch {
+        jornadasConfiguradas.set(normalizeJornada(jornada.nombre), { dias_activos: [] });
+      }
+    });
+
+    const nombreDia = ['domingo', 'lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado'][fechaInicio.getDay()];
 
     // Obtener todas las asistencias del día (solo entradas)
     const asistenciasDelDia = await prisma.asistencia.findMany({
@@ -465,7 +517,8 @@ router.get('/ausentes', async (req, res) => {
       });
 
       alumnosActivos.forEach(alumno => {
-        if (!alumnosQueAsistieron.has(alumno.id)) {
+        if (deberiaAsistir(alumno.jornada, nombreDia, jornadasConfiguradas) &&
+            !alumnosQueAsistieron.has(alumno.id)) {
           ausentes.push({
             ...alumno,
             tipo: 'alumno',
@@ -495,7 +548,8 @@ router.get('/ausentes', async (req, res) => {
       });
 
       personalActivo.forEach(persona => {
-        if (!personalQueAsistio.has(persona.id)) {
+        if (deberiaAsistir(persona.jornada, nombreDia, jornadasConfiguradas) &&
+            !personalQueAsistio.has(persona.id)) {
           ausentes.push({
             ...persona,
             tipo: 'personal',

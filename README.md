@@ -1,11 +1,10 @@
 # SAE - Sistema de Administración Educativa
 
-![Version](https://img.shields.io/badge/version-1.1.9-brightgreen.svg) ![Electron](https://img.shields.io/badge/Electron-v35-9FEAF9.svg) ![React](https://img.shields.io/badge/React-19-61DAFB.svg) ![Node](https://img.shields.io/badge/Node-18%2B-339933.svg) ![Status](https://img.shields.io/badge/Status-Stable-brightgreen.svg) ![License](https://img.shields.io/badge/License-GPL--3.0-blue.svg)
+![Version](https://img.shields.io/badge/version-1.1.11-brightgreen.svg) ![Electron](https://img.shields.io/badge/Electron-v35-9FEAF9.svg) ![React](https://img.shields.io/badge/React-19-61DAFB.svg) ![Node](https://img.shields.io/badge/Node-18%2B-339933.svg) ![Status](https://img.shields.io/badge/Status-Stable-brightgreen.svg) ![License](https://img.shields.io/badge/License-GPL--3.0-blue.svg)
 
 **Gestión Educativa Libre** para instituciones de Guatemala
 
-> **✅ VERSIÓN 1.1.9 ESTABLE**: Nueva Progressive Web App (PWA) para celular con soporte 100% Offline, regeneración masiva de códigos QR y UI optimizada.
-
+> **✅ VERSIÓN ACTUAL 1.1.11**: Desarrollo activo con Setup Wizard, configuración académica, jornadas configurables y catálogo oficial MINEDUC.
 > **⚠️ AVISO IMPORTANTE SOBRE MIGRACIÓN DE DATOS:** La versión 1.1.7 fue la última con soporte automático para reparar bases de datos de versiones obsoletas. A partir de la versión 1.1.8 en adelante, el sistema utiliza un nuevo esquema estable (Safe-Migrate) que protege los datos contra corrupción, pero ya no intentará rescatar esquemas incompatibles muy antiguos. Tus datos desde la 1.1.8 en adelante están garantizados para mantenerse íntegros en futuras actualizaciones.
 
 ---
@@ -49,7 +48,7 @@
 
 1. **Descargar instalador:**
    - Ir a [Releases en GitHub](https://github.com/Hikki777/SAE-Project/releases)
-   - Descargar la última versión `SAE-1.1.8-Setup.exe`
+   - Descargar la última versión disponible del instalador `.exe`
 
 2. **Ejecutar instalador:**
    - Doble click en el archivo descargado
@@ -64,41 +63,89 @@
 
 ### Para Desarrolladores
 
-Si deseas contribuir al código o compilar el proyecto tú mismo, sigue estas instrucciones completas para clonar el repositorio:
-
 #### 1. Requisitos Previos
-Debes tener instalado:
+
 - **Git** ([Descargar](https://git-scm.com/downloads))
-- **Node.js 18.x o superior** ([Descargar](https://nodejs.org/en/download)). Asegúrate de marcar "Add to PATH" durante la instalación.
+- **Node.js 18.x o superior** ([Descargar](https://nodejs.org/en/download))
+- **npm** incluido con Node.js
+- **Windows 10/11** recomendado para Electron/NSIS
 
-#### 2. Clonar y Configurar Dependencias
-Abre tu terminal (PowerShell, CMD, Bash) y ejecuta los siguientes comandos en orden:
+#### 2. Hacer Fork y Clonar
 
-```bash
-# 1. Clonar el repositorio
-git clone https://github.com/Hikki777/SAE-Project.git
+1. Abre [SAE-Project](https://github.com/Hikki777/SAE-Project).
+2. Pulsa **Fork**.
+3. Clona tu fork:
 
-# 2. Entrar a la carpeta generada
+```powershell
+git clone https://github.com/TU_USUARIO/SAE-Project.git
 cd SAE-Project
+```
 
-# 3. Instalar las dependencias del servidor e instalador (raíz)
+1. Configura el repositorio original como `upstream`:
+
+```powershell
+git remote add upstream https://github.com/Hikki777/SAE-Project.git
+git fetch upstream
+```
+
+#### 3. Instalar y Configurar
+
+```powershell
+npm run setup
+```
+
+`npm run setup` instala dependencias raíz/frontend, crea `.env` desde `.env.example` si falta, genera Prisma Client y aplica migraciones.
+
+También puedes ejecutar manualmente:
+
+```powershell
 npm install
-
-# 4. Entrar a la carpeta del frontend, instalar sus dependencias y volver a la raíz
 cd frontend
 npm install
 cd ..
-
-# 5. Generar el cliente de Prisma (necesario para la base de datos local embebida)
-npx prisma generate
+npx --no-install prisma generate --schema=prisma/schema.prisma
+npx --no-install prisma migrate deploy --schema=prisma/schema.prisma
 ```
 
-#### 3. Levantar Entorno de Desarrollo
-Para arrancar tanto el frontend interactivo con Vite como el backend con Socket y base de datos:
-```bash
+#### 4. Volver a Trabajar Después de Tiempo
+
+```powershell
+git switch main
+git fetch upstream
+git merge upstream/main
+npm install
+cd frontend
+npm install
+cd ..
+npx --no-install prisma generate --schema=prisma/schema.prisma
+npx --no-install prisma migrate deploy --schema=prisma/schema.prisma
+```
+
+Si trabajas en una rama propia:
+
+```powershell
+git switch -c feature/mi-cambio
+```
+
+#### 5. Iniciar Desarrollo
+
+```powershell
 npm run dev
 ```
-*(Si deseas iniciar la versión de escritorio basada en Electron, usa `npm run electron`).*
+
+Backend + frontend web independiente.
+
+```powershell
+npm run electron:silent
+```
+
+Electron dev con consola visible del launcher. Para usar el VBS oculto:
+
+```powershell
+npm run electron
+```
+
+La primera ejecución muestra Setup Wizard. Para prueba limpia Electron dev, elimina `%APPDATA%\SAE` y `prisma\dev.db` antes de iniciar.
 
 ---
 
@@ -129,7 +176,7 @@ npm run dist:publish
 ```
 *Nota: Este comando generará el ejecutable y lo publicará en los Releases de GitHub con todos los metadatos necesarios (latest.yml) para que las actualizaciones automáticas funcionen correctamente.*
 
-**Linux / macOS**
+### Linux / macOS
 ```bash
 npm run electron:silent
 ```

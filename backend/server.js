@@ -497,10 +497,13 @@ app.use((err, req, res, next) => {
 
 async function iniciar() {
   try {
-    // 0. BOOTSTRAP: Ejecutar migraciones automáticamente (antes de conectar a BD)
-    // - En desarrollo: silenciosamente si hay pendientes
-    // - En Electron: SIEMPRE (puede haber actualizaciones de versión)
-    await initializeDatabase();
+    // 0. BOOTSTRAP: Ejecutar migraciones automáticamente.
+    // Las builds Stable Fresh usan una base virgen completa y no ejecutan migraciones.
+    if (process.env.SAE_FRESH_BUILD === '1') {
+      logger.info('[DB] Build Stable Fresh: migraciones desactivadas; usando base virgen completa');
+    } else {
+      await initializeDatabase();
+    }
 
     // Conectar BD
     logger.info('[DB] Probando conexión a base de datos...');

@@ -13,6 +13,7 @@ import { Card } from './ui/Card';
 import { Button } from './ui/Button';
 import { PageHeader } from './ui/PageHeader';
 import ImportModal from './ImportModal';
+import { CARRERAS_MINEDUC_NOMBRES } from '../data/carrerasMineduc';
 
 export default function AlumnosPanel() {
   const [alumnos, setAlumnos] = useState([]);
@@ -116,7 +117,7 @@ export default function AlumnosPanel() {
       ]);
       setAlumnos(alumnosRes.data.alumnos || []);
       setInstitucion(instRes.data);
-      generarGrados(instRes.data?.pais);
+      generarGrados(instRes.data?.pais, instRes.data?.grados_configurados);
     } catch (error) {
       console.error('Error:', error);
       toast.error('Error al cargar datos');
@@ -125,16 +126,21 @@ export default function AlumnosPanel() {
     }
   };
 
-  const generarGrados = (pais) => {
-    let grados = [
+  const generarGrados = (pais, gradosConfigurados) => {
+    const gradosPorDefecto = [
       '1ro. Primaria', '2do. Primaria', '3ro. Primaria', '4to. Primaria', '5to. Primaria', '6to. Primaria',
       '1ro. Básico', '2do. Básico', '3ro. Básico',
       'Básicos por Madurez (1er. Año)', 'Básicos por Madurez (2do. Año)',
       '4to. Diversificado', '5to. Diversificado', 'Graduandos',
       'Bachillerato por Madurez'
     ];
-    // Aquí se podría personalizar más según el país si fuera necesario
-    setPosiblesGrados(grados);
+
+    try {
+      const configurados = gradosConfigurados ? JSON.parse(gradosConfigurados) : [];
+      setPosiblesGrados(Array.isArray(configurados) && configurados.length > 0 ? configurados : gradosPorDefecto);
+    } catch {
+      setPosiblesGrados(gradosPorDefecto);
+    }
   };
 
   // Fetch next carnet preview
@@ -1155,11 +1161,17 @@ export default function AlumnosPanel() {
                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Carrera</label>
                      <input
                        type="text"
+                       list="carreras-mineduc"
                        value={formData.carrera}
                        onChange={(e) => setFormData({ ...formData, carrera: e.target.value })}
                        className="w-full bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-primary-500 focus:border-transparent text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500"
                        placeholder="Bachillerato en Computación"
                      />
+                     <datalist id="carreras-mineduc">
+                       {CARRERAS_MINEDUC_NOMBRES.map((carrera) => (
+                         <option key={carrera} value={carrera} />
+                       ))}
+                     </datalist>
                    </div>
 
                    <div>

@@ -19,6 +19,11 @@ export type PrismaPromise<T> = $Public.PrismaPromise<T>
  */
 export type Institucion = $Result.DefaultSelection<Prisma.$InstitucionPayload>
 /**
+ * Model JornadaConfigurada
+ * 
+ */
+export type JornadaConfigurada = $Result.DefaultSelection<Prisma.$JornadaConfiguradaPayload>
+/**
  * Model Alumno
  * 
  */
@@ -201,6 +206,16 @@ export class PrismaClient<
     * ```
     */
   get institucion(): Prisma.InstitucionDelegate<ExtArgs>;
+
+  /**
+   * `prisma.jornadaConfigurada`: Exposes CRUD operations for the **JornadaConfigurada** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more JornadaConfiguradas
+    * const jornadaConfiguradas = await prisma.jornadaConfigurada.findMany()
+    * ```
+    */
+  get jornadaConfigurada(): Prisma.JornadaConfiguradaDelegate<ExtArgs>;
 
   /**
    * `prisma.alumno`: Exposes CRUD operations for the **Alumno** model.
@@ -743,6 +758,7 @@ export namespace Prisma {
 
   export const ModelName: {
     Institucion: 'Institucion',
+    JornadaConfigurada: 'JornadaConfigurada',
     Alumno: 'Alumno',
     Personal: 'Personal',
     CodigoQr: 'CodigoQr',
@@ -768,7 +784,7 @@ export namespace Prisma {
 
   export type TypeMap<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, ClientOptions = {}> = {
     meta: {
-      modelProps: "institucion" | "alumno" | "personal" | "codigoQr" | "asistencia" | "usuario" | "auditoria" | "excusa" | "historialAcademico" | "diagnosticResult" | "equipo"
+      modelProps: "institucion" | "jornadaConfigurada" | "alumno" | "personal" | "codigoQr" | "asistencia" | "usuario" | "auditoria" | "excusa" | "historialAcademico" | "diagnosticResult" | "equipo"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -839,6 +855,76 @@ export namespace Prisma {
           count: {
             args: Prisma.InstitucionCountArgs<ExtArgs>
             result: $Utils.Optional<InstitucionCountAggregateOutputType> | number
+          }
+        }
+      }
+      JornadaConfigurada: {
+        payload: Prisma.$JornadaConfiguradaPayload<ExtArgs>
+        fields: Prisma.JornadaConfiguradaFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.JornadaConfiguradaFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JornadaConfiguradaPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.JornadaConfiguradaFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JornadaConfiguradaPayload>
+          }
+          findFirst: {
+            args: Prisma.JornadaConfiguradaFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JornadaConfiguradaPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.JornadaConfiguradaFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JornadaConfiguradaPayload>
+          }
+          findMany: {
+            args: Prisma.JornadaConfiguradaFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JornadaConfiguradaPayload>[]
+          }
+          create: {
+            args: Prisma.JornadaConfiguradaCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JornadaConfiguradaPayload>
+          }
+          createMany: {
+            args: Prisma.JornadaConfiguradaCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.JornadaConfiguradaCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JornadaConfiguradaPayload>[]
+          }
+          delete: {
+            args: Prisma.JornadaConfiguradaDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JornadaConfiguradaPayload>
+          }
+          update: {
+            args: Prisma.JornadaConfiguradaUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JornadaConfiguradaPayload>
+          }
+          deleteMany: {
+            args: Prisma.JornadaConfiguradaDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.JornadaConfiguradaUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.JornadaConfiguradaUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$JornadaConfiguradaPayload>
+          }
+          aggregate: {
+            args: Prisma.JornadaConfiguradaAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateJornadaConfigurada>
+          }
+          groupBy: {
+            args: Prisma.JornadaConfiguradaGroupByArgs<ExtArgs>
+            result: $Utils.Optional<JornadaConfiguradaGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.JornadaConfiguradaCountArgs<ExtArgs>
+            result: $Utils.Optional<JornadaConfiguradaCountAggregateOutputType> | number
           }
         }
       }
@@ -1699,6 +1785,37 @@ export namespace Prisma {
 
 
   /**
+   * Count Type InstitucionCountOutputType
+   */
+
+  export type InstitucionCountOutputType = {
+    jornadas: number
+  }
+
+  export type InstitucionCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    jornadas?: boolean | InstitucionCountOutputTypeCountJornadasArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * InstitucionCountOutputType without action
+   */
+  export type InstitucionCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InstitucionCountOutputType
+     */
+    select?: InstitucionCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * InstitucionCountOutputType without action
+   */
+  export type InstitucionCountOutputTypeCountJornadasArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: JornadaConfiguradaWhereInput
+  }
+
+
+  /**
    * Count Type AlumnoCountOutputType
    */
 
@@ -1885,6 +2002,7 @@ export namespace Prisma {
     email: string | null
     telefono: string | null
     ciclo_escolar: number | null
+    grados_configurados: string | null
     inicializado: boolean | null
     carnet_counter_global: number | null
     carnet_counter_personal: number | null
@@ -1909,6 +2027,7 @@ export namespace Prisma {
     email: string | null
     telefono: string | null
     ciclo_escolar: number | null
+    grados_configurados: string | null
     inicializado: boolean | null
     carnet_counter_global: number | null
     carnet_counter_personal: number | null
@@ -1933,6 +2052,7 @@ export namespace Prisma {
     email: number
     telefono: number
     ciclo_escolar: number
+    grados_configurados: number
     inicializado: number
     carnet_counter_global: number
     carnet_counter_personal: number
@@ -1977,6 +2097,7 @@ export namespace Prisma {
     email?: true
     telefono?: true
     ciclo_escolar?: true
+    grados_configurados?: true
     inicializado?: true
     carnet_counter_global?: true
     carnet_counter_personal?: true
@@ -2001,6 +2122,7 @@ export namespace Prisma {
     email?: true
     telefono?: true
     ciclo_escolar?: true
+    grados_configurados?: true
     inicializado?: true
     carnet_counter_global?: true
     carnet_counter_personal?: true
@@ -2025,6 +2147,7 @@ export namespace Prisma {
     email?: true
     telefono?: true
     ciclo_escolar?: true
+    grados_configurados?: true
     inicializado?: true
     carnet_counter_global?: true
     carnet_counter_personal?: true
@@ -2136,6 +2259,7 @@ export namespace Prisma {
     email: string | null
     telefono: string | null
     ciclo_escolar: number
+    grados_configurados: string | null
     inicializado: boolean
     carnet_counter_global: number
     carnet_counter_personal: number
@@ -2179,6 +2303,7 @@ export namespace Prisma {
     email?: boolean
     telefono?: boolean
     ciclo_escolar?: boolean
+    grados_configurados?: boolean
     inicializado?: boolean
     carnet_counter_global?: boolean
     carnet_counter_personal?: boolean
@@ -2186,6 +2311,8 @@ export namespace Prisma {
     creado_en?: boolean
     actualizado_en?: boolean
     master_recovery_key?: boolean
+    jornadas?: boolean | Institucion$jornadasArgs<ExtArgs>
+    _count?: boolean | InstitucionCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["institucion"]>
 
   export type InstitucionSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -2203,6 +2330,7 @@ export namespace Prisma {
     email?: boolean
     telefono?: boolean
     ciclo_escolar?: boolean
+    grados_configurados?: boolean
     inicializado?: boolean
     carnet_counter_global?: boolean
     carnet_counter_personal?: boolean
@@ -2227,6 +2355,7 @@ export namespace Prisma {
     email?: boolean
     telefono?: boolean
     ciclo_escolar?: boolean
+    grados_configurados?: boolean
     inicializado?: boolean
     carnet_counter_global?: boolean
     carnet_counter_personal?: boolean
@@ -2236,10 +2365,17 @@ export namespace Prisma {
     master_recovery_key?: boolean
   }
 
+  export type InstitucionInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    jornadas?: boolean | Institucion$jornadasArgs<ExtArgs>
+    _count?: boolean | InstitucionCountOutputTypeDefaultArgs<ExtArgs>
+  }
+  export type InstitucionIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
 
   export type $InstitucionPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "Institucion"
-    objects: {}
+    objects: {
+      jornadas: Prisma.$JornadaConfiguradaPayload<ExtArgs>[]
+    }
     scalars: $Extensions.GetPayloadResult<{
       id: number
       nombre: string
@@ -2255,6 +2391,7 @@ export namespace Prisma {
       email: string | null
       telefono: string | null
       ciclo_escolar: number
+      grados_configurados: string | null
       inicializado: boolean
       carnet_counter_global: number
       carnet_counter_personal: number
@@ -2626,6 +2763,7 @@ export namespace Prisma {
    */
   export interface Prisma__InstitucionClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
+    jornadas<T extends Institucion$jornadasArgs<ExtArgs> = {}>(args?: Subset<T, Institucion$jornadasArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$JornadaConfiguradaPayload<ExtArgs>, T, "findMany"> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2669,6 +2807,7 @@ export namespace Prisma {
     readonly email: FieldRef<"Institucion", 'String'>
     readonly telefono: FieldRef<"Institucion", 'String'>
     readonly ciclo_escolar: FieldRef<"Institucion", 'Int'>
+    readonly grados_configurados: FieldRef<"Institucion", 'String'>
     readonly inicializado: FieldRef<"Institucion", 'Boolean'>
     readonly carnet_counter_global: FieldRef<"Institucion", 'Int'>
     readonly carnet_counter_personal: FieldRef<"Institucion", 'Int'>
@@ -2689,6 +2828,10 @@ export namespace Prisma {
      */
     select?: InstitucionSelect<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: InstitucionInclude<ExtArgs> | null
+    /**
      * Filter, which Institucion to fetch.
      */
     where: InstitucionWhereUniqueInput
@@ -2703,6 +2846,10 @@ export namespace Prisma {
      */
     select?: InstitucionSelect<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: InstitucionInclude<ExtArgs> | null
+    /**
      * Filter, which Institucion to fetch.
      */
     where: InstitucionWhereUniqueInput
@@ -2716,6 +2863,10 @@ export namespace Prisma {
      * Select specific fields to fetch from the Institucion
      */
     select?: InstitucionSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: InstitucionInclude<ExtArgs> | null
     /**
      * Filter, which Institucion to fetch.
      */
@@ -2761,6 +2912,10 @@ export namespace Prisma {
      */
     select?: InstitucionSelect<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: InstitucionInclude<ExtArgs> | null
+    /**
      * Filter, which Institucion to fetch.
      */
     where?: InstitucionWhereInput
@@ -2805,6 +2960,10 @@ export namespace Prisma {
      */
     select?: InstitucionSelect<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: InstitucionInclude<ExtArgs> | null
+    /**
      * Filter, which Institucions to fetch.
      */
     where?: InstitucionWhereInput
@@ -2844,6 +3003,10 @@ export namespace Prisma {
      */
     select?: InstitucionSelect<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: InstitucionInclude<ExtArgs> | null
+    /**
      * The data needed to create a Institucion.
      */
     data: XOR<InstitucionCreateInput, InstitucionUncheckedCreateInput>
@@ -2882,6 +3045,10 @@ export namespace Prisma {
      */
     select?: InstitucionSelect<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: InstitucionInclude<ExtArgs> | null
+    /**
      * The data needed to update a Institucion.
      */
     data: XOR<InstitucionUpdateInput, InstitucionUncheckedUpdateInput>
@@ -2914,6 +3081,10 @@ export namespace Prisma {
      */
     select?: InstitucionSelect<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: InstitucionInclude<ExtArgs> | null
+    /**
      * The filter to search for the Institucion to update in case it exists.
      */
     where: InstitucionWhereUniqueInput
@@ -2936,6 +3107,10 @@ export namespace Prisma {
      */
     select?: InstitucionSelect<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: InstitucionInclude<ExtArgs> | null
+    /**
      * Filter which Institucion to delete.
      */
     where: InstitucionWhereUniqueInput
@@ -2952,6 +3127,26 @@ export namespace Prisma {
   }
 
   /**
+   * Institucion.jornadas
+   */
+  export type Institucion$jornadasArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JornadaConfigurada
+     */
+    select?: JornadaConfiguradaSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JornadaConfiguradaInclude<ExtArgs> | null
+    where?: JornadaConfiguradaWhereInput
+    orderBy?: JornadaConfiguradaOrderByWithRelationInput | JornadaConfiguradaOrderByWithRelationInput[]
+    cursor?: JornadaConfiguradaWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: JornadaConfiguradaScalarFieldEnum | JornadaConfiguradaScalarFieldEnum[]
+  }
+
+  /**
    * Institucion without action
    */
   export type InstitucionDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -2959,6 +3154,991 @@ export namespace Prisma {
      * Select specific fields to fetch from the Institucion
      */
     select?: InstitucionSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: InstitucionInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model JornadaConfigurada
+   */
+
+  export type AggregateJornadaConfigurada = {
+    _count: JornadaConfiguradaCountAggregateOutputType | null
+    _avg: JornadaConfiguradaAvgAggregateOutputType | null
+    _sum: JornadaConfiguradaSumAggregateOutputType | null
+    _min: JornadaConfiguradaMinAggregateOutputType | null
+    _max: JornadaConfiguradaMaxAggregateOutputType | null
+  }
+
+  export type JornadaConfiguradaAvgAggregateOutputType = {
+    id: number | null
+    institucion_id: number | null
+  }
+
+  export type JornadaConfiguradaSumAggregateOutputType = {
+    id: number | null
+    institucion_id: number | null
+  }
+
+  export type JornadaConfiguradaMinAggregateOutputType = {
+    id: number | null
+    institucion_id: number | null
+    nombre: string | null
+    dias_activos: string | null
+    modalidad: string | null
+    activa: boolean | null
+  }
+
+  export type JornadaConfiguradaMaxAggregateOutputType = {
+    id: number | null
+    institucion_id: number | null
+    nombre: string | null
+    dias_activos: string | null
+    modalidad: string | null
+    activa: boolean | null
+  }
+
+  export type JornadaConfiguradaCountAggregateOutputType = {
+    id: number
+    institucion_id: number
+    nombre: number
+    dias_activos: number
+    modalidad: number
+    activa: number
+    _all: number
+  }
+
+
+  export type JornadaConfiguradaAvgAggregateInputType = {
+    id?: true
+    institucion_id?: true
+  }
+
+  export type JornadaConfiguradaSumAggregateInputType = {
+    id?: true
+    institucion_id?: true
+  }
+
+  export type JornadaConfiguradaMinAggregateInputType = {
+    id?: true
+    institucion_id?: true
+    nombre?: true
+    dias_activos?: true
+    modalidad?: true
+    activa?: true
+  }
+
+  export type JornadaConfiguradaMaxAggregateInputType = {
+    id?: true
+    institucion_id?: true
+    nombre?: true
+    dias_activos?: true
+    modalidad?: true
+    activa?: true
+  }
+
+  export type JornadaConfiguradaCountAggregateInputType = {
+    id?: true
+    institucion_id?: true
+    nombre?: true
+    dias_activos?: true
+    modalidad?: true
+    activa?: true
+    _all?: true
+  }
+
+  export type JornadaConfiguradaAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which JornadaConfigurada to aggregate.
+     */
+    where?: JornadaConfiguradaWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of JornadaConfiguradas to fetch.
+     */
+    orderBy?: JornadaConfiguradaOrderByWithRelationInput | JornadaConfiguradaOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: JornadaConfiguradaWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` JornadaConfiguradas from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` JornadaConfiguradas.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned JornadaConfiguradas
+    **/
+    _count?: true | JornadaConfiguradaCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: JornadaConfiguradaAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: JornadaConfiguradaSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: JornadaConfiguradaMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: JornadaConfiguradaMaxAggregateInputType
+  }
+
+  export type GetJornadaConfiguradaAggregateType<T extends JornadaConfiguradaAggregateArgs> = {
+        [P in keyof T & keyof AggregateJornadaConfigurada]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateJornadaConfigurada[P]>
+      : GetScalarType<T[P], AggregateJornadaConfigurada[P]>
+  }
+
+
+
+
+  export type JornadaConfiguradaGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: JornadaConfiguradaWhereInput
+    orderBy?: JornadaConfiguradaOrderByWithAggregationInput | JornadaConfiguradaOrderByWithAggregationInput[]
+    by: JornadaConfiguradaScalarFieldEnum[] | JornadaConfiguradaScalarFieldEnum
+    having?: JornadaConfiguradaScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: JornadaConfiguradaCountAggregateInputType | true
+    _avg?: JornadaConfiguradaAvgAggregateInputType
+    _sum?: JornadaConfiguradaSumAggregateInputType
+    _min?: JornadaConfiguradaMinAggregateInputType
+    _max?: JornadaConfiguradaMaxAggregateInputType
+  }
+
+  export type JornadaConfiguradaGroupByOutputType = {
+    id: number
+    institucion_id: number
+    nombre: string
+    dias_activos: string
+    modalidad: string
+    activa: boolean
+    _count: JornadaConfiguradaCountAggregateOutputType | null
+    _avg: JornadaConfiguradaAvgAggregateOutputType | null
+    _sum: JornadaConfiguradaSumAggregateOutputType | null
+    _min: JornadaConfiguradaMinAggregateOutputType | null
+    _max: JornadaConfiguradaMaxAggregateOutputType | null
+  }
+
+  type GetJornadaConfiguradaGroupByPayload<T extends JornadaConfiguradaGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<JornadaConfiguradaGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof JornadaConfiguradaGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], JornadaConfiguradaGroupByOutputType[P]>
+            : GetScalarType<T[P], JornadaConfiguradaGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type JornadaConfiguradaSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    institucion_id?: boolean
+    nombre?: boolean
+    dias_activos?: boolean
+    modalidad?: boolean
+    activa?: boolean
+    institucion?: boolean | InstitucionDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["jornadaConfigurada"]>
+
+  export type JornadaConfiguradaSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    institucion_id?: boolean
+    nombre?: boolean
+    dias_activos?: boolean
+    modalidad?: boolean
+    activa?: boolean
+    institucion?: boolean | InstitucionDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["jornadaConfigurada"]>
+
+  export type JornadaConfiguradaSelectScalar = {
+    id?: boolean
+    institucion_id?: boolean
+    nombre?: boolean
+    dias_activos?: boolean
+    modalidad?: boolean
+    activa?: boolean
+  }
+
+  export type JornadaConfiguradaInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    institucion?: boolean | InstitucionDefaultArgs<ExtArgs>
+  }
+  export type JornadaConfiguradaIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    institucion?: boolean | InstitucionDefaultArgs<ExtArgs>
+  }
+
+  export type $JornadaConfiguradaPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "JornadaConfigurada"
+    objects: {
+      institucion: Prisma.$InstitucionPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: number
+      institucion_id: number
+      nombre: string
+      dias_activos: string
+      modalidad: string
+      activa: boolean
+    }, ExtArgs["result"]["jornadaConfigurada"]>
+    composites: {}
+  }
+
+  type JornadaConfiguradaGetPayload<S extends boolean | null | undefined | JornadaConfiguradaDefaultArgs> = $Result.GetResult<Prisma.$JornadaConfiguradaPayload, S>
+
+  type JornadaConfiguradaCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = 
+    Omit<JornadaConfiguradaFindManyArgs, 'select' | 'include' | 'distinct'> & {
+      select?: JornadaConfiguradaCountAggregateInputType | true
+    }
+
+  export interface JornadaConfiguradaDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['JornadaConfigurada'], meta: { name: 'JornadaConfigurada' } }
+    /**
+     * Find zero or one JornadaConfigurada that matches the filter.
+     * @param {JornadaConfiguradaFindUniqueArgs} args - Arguments to find a JornadaConfigurada
+     * @example
+     * // Get one JornadaConfigurada
+     * const jornadaConfigurada = await prisma.jornadaConfigurada.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends JornadaConfiguradaFindUniqueArgs>(args: SelectSubset<T, JornadaConfiguradaFindUniqueArgs<ExtArgs>>): Prisma__JornadaConfiguradaClient<$Result.GetResult<Prisma.$JornadaConfiguradaPayload<ExtArgs>, T, "findUnique"> | null, null, ExtArgs>
+
+    /**
+     * Find one JornadaConfigurada that matches the filter or throw an error with `error.code='P2025'` 
+     * if no matches were found.
+     * @param {JornadaConfiguradaFindUniqueOrThrowArgs} args - Arguments to find a JornadaConfigurada
+     * @example
+     * // Get one JornadaConfigurada
+     * const jornadaConfigurada = await prisma.jornadaConfigurada.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends JornadaConfiguradaFindUniqueOrThrowArgs>(args: SelectSubset<T, JornadaConfiguradaFindUniqueOrThrowArgs<ExtArgs>>): Prisma__JornadaConfiguradaClient<$Result.GetResult<Prisma.$JornadaConfiguradaPayload<ExtArgs>, T, "findUniqueOrThrow">, never, ExtArgs>
+
+    /**
+     * Find the first JornadaConfigurada that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {JornadaConfiguradaFindFirstArgs} args - Arguments to find a JornadaConfigurada
+     * @example
+     * // Get one JornadaConfigurada
+     * const jornadaConfigurada = await prisma.jornadaConfigurada.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends JornadaConfiguradaFindFirstArgs>(args?: SelectSubset<T, JornadaConfiguradaFindFirstArgs<ExtArgs>>): Prisma__JornadaConfiguradaClient<$Result.GetResult<Prisma.$JornadaConfiguradaPayload<ExtArgs>, T, "findFirst"> | null, null, ExtArgs>
+
+    /**
+     * Find the first JornadaConfigurada that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {JornadaConfiguradaFindFirstOrThrowArgs} args - Arguments to find a JornadaConfigurada
+     * @example
+     * // Get one JornadaConfigurada
+     * const jornadaConfigurada = await prisma.jornadaConfigurada.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends JornadaConfiguradaFindFirstOrThrowArgs>(args?: SelectSubset<T, JornadaConfiguradaFindFirstOrThrowArgs<ExtArgs>>): Prisma__JornadaConfiguradaClient<$Result.GetResult<Prisma.$JornadaConfiguradaPayload<ExtArgs>, T, "findFirstOrThrow">, never, ExtArgs>
+
+    /**
+     * Find zero or more JornadaConfiguradas that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {JornadaConfiguradaFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all JornadaConfiguradas
+     * const jornadaConfiguradas = await prisma.jornadaConfigurada.findMany()
+     * 
+     * // Get first 10 JornadaConfiguradas
+     * const jornadaConfiguradas = await prisma.jornadaConfigurada.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const jornadaConfiguradaWithIdOnly = await prisma.jornadaConfigurada.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends JornadaConfiguradaFindManyArgs>(args?: SelectSubset<T, JornadaConfiguradaFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$JornadaConfiguradaPayload<ExtArgs>, T, "findMany">>
+
+    /**
+     * Create a JornadaConfigurada.
+     * @param {JornadaConfiguradaCreateArgs} args - Arguments to create a JornadaConfigurada.
+     * @example
+     * // Create one JornadaConfigurada
+     * const JornadaConfigurada = await prisma.jornadaConfigurada.create({
+     *   data: {
+     *     // ... data to create a JornadaConfigurada
+     *   }
+     * })
+     * 
+     */
+    create<T extends JornadaConfiguradaCreateArgs>(args: SelectSubset<T, JornadaConfiguradaCreateArgs<ExtArgs>>): Prisma__JornadaConfiguradaClient<$Result.GetResult<Prisma.$JornadaConfiguradaPayload<ExtArgs>, T, "create">, never, ExtArgs>
+
+    /**
+     * Create many JornadaConfiguradas.
+     * @param {JornadaConfiguradaCreateManyArgs} args - Arguments to create many JornadaConfiguradas.
+     * @example
+     * // Create many JornadaConfiguradas
+     * const jornadaConfigurada = await prisma.jornadaConfigurada.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends JornadaConfiguradaCreateManyArgs>(args?: SelectSubset<T, JornadaConfiguradaCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many JornadaConfiguradas and returns the data saved in the database.
+     * @param {JornadaConfiguradaCreateManyAndReturnArgs} args - Arguments to create many JornadaConfiguradas.
+     * @example
+     * // Create many JornadaConfiguradas
+     * const jornadaConfigurada = await prisma.jornadaConfigurada.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many JornadaConfiguradas and only return the `id`
+     * const jornadaConfiguradaWithIdOnly = await prisma.jornadaConfigurada.createManyAndReturn({ 
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends JornadaConfiguradaCreateManyAndReturnArgs>(args?: SelectSubset<T, JornadaConfiguradaCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$JornadaConfiguradaPayload<ExtArgs>, T, "createManyAndReturn">>
+
+    /**
+     * Delete a JornadaConfigurada.
+     * @param {JornadaConfiguradaDeleteArgs} args - Arguments to delete one JornadaConfigurada.
+     * @example
+     * // Delete one JornadaConfigurada
+     * const JornadaConfigurada = await prisma.jornadaConfigurada.delete({
+     *   where: {
+     *     // ... filter to delete one JornadaConfigurada
+     *   }
+     * })
+     * 
+     */
+    delete<T extends JornadaConfiguradaDeleteArgs>(args: SelectSubset<T, JornadaConfiguradaDeleteArgs<ExtArgs>>): Prisma__JornadaConfiguradaClient<$Result.GetResult<Prisma.$JornadaConfiguradaPayload<ExtArgs>, T, "delete">, never, ExtArgs>
+
+    /**
+     * Update one JornadaConfigurada.
+     * @param {JornadaConfiguradaUpdateArgs} args - Arguments to update one JornadaConfigurada.
+     * @example
+     * // Update one JornadaConfigurada
+     * const jornadaConfigurada = await prisma.jornadaConfigurada.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends JornadaConfiguradaUpdateArgs>(args: SelectSubset<T, JornadaConfiguradaUpdateArgs<ExtArgs>>): Prisma__JornadaConfiguradaClient<$Result.GetResult<Prisma.$JornadaConfiguradaPayload<ExtArgs>, T, "update">, never, ExtArgs>
+
+    /**
+     * Delete zero or more JornadaConfiguradas.
+     * @param {JornadaConfiguradaDeleteManyArgs} args - Arguments to filter JornadaConfiguradas to delete.
+     * @example
+     * // Delete a few JornadaConfiguradas
+     * const { count } = await prisma.jornadaConfigurada.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends JornadaConfiguradaDeleteManyArgs>(args?: SelectSubset<T, JornadaConfiguradaDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more JornadaConfiguradas.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {JornadaConfiguradaUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many JornadaConfiguradas
+     * const jornadaConfigurada = await prisma.jornadaConfigurada.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends JornadaConfiguradaUpdateManyArgs>(args: SelectSubset<T, JornadaConfiguradaUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one JornadaConfigurada.
+     * @param {JornadaConfiguradaUpsertArgs} args - Arguments to update or create a JornadaConfigurada.
+     * @example
+     * // Update or create a JornadaConfigurada
+     * const jornadaConfigurada = await prisma.jornadaConfigurada.upsert({
+     *   create: {
+     *     // ... data to create a JornadaConfigurada
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the JornadaConfigurada we want to update
+     *   }
+     * })
+     */
+    upsert<T extends JornadaConfiguradaUpsertArgs>(args: SelectSubset<T, JornadaConfiguradaUpsertArgs<ExtArgs>>): Prisma__JornadaConfiguradaClient<$Result.GetResult<Prisma.$JornadaConfiguradaPayload<ExtArgs>, T, "upsert">, never, ExtArgs>
+
+
+    /**
+     * Count the number of JornadaConfiguradas.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {JornadaConfiguradaCountArgs} args - Arguments to filter JornadaConfiguradas to count.
+     * @example
+     * // Count the number of JornadaConfiguradas
+     * const count = await prisma.jornadaConfigurada.count({
+     *   where: {
+     *     // ... the filter for the JornadaConfiguradas we want to count
+     *   }
+     * })
+    **/
+    count<T extends JornadaConfiguradaCountArgs>(
+      args?: Subset<T, JornadaConfiguradaCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], JornadaConfiguradaCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a JornadaConfigurada.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {JornadaConfiguradaAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends JornadaConfiguradaAggregateArgs>(args: Subset<T, JornadaConfiguradaAggregateArgs>): Prisma.PrismaPromise<GetJornadaConfiguradaAggregateType<T>>
+
+    /**
+     * Group by JornadaConfigurada.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {JornadaConfiguradaGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends JornadaConfiguradaGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: JornadaConfiguradaGroupByArgs['orderBy'] }
+        : { orderBy?: JornadaConfiguradaGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, JornadaConfiguradaGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetJornadaConfiguradaGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the JornadaConfigurada model
+   */
+  readonly fields: JornadaConfiguradaFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for JornadaConfigurada.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__JornadaConfiguradaClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    institucion<T extends InstitucionDefaultArgs<ExtArgs> = {}>(args?: Subset<T, InstitucionDefaultArgs<ExtArgs>>): Prisma__InstitucionClient<$Result.GetResult<Prisma.$InstitucionPayload<ExtArgs>, T, "findUniqueOrThrow"> | Null, Null, ExtArgs>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the JornadaConfigurada model
+   */ 
+  interface JornadaConfiguradaFieldRefs {
+    readonly id: FieldRef<"JornadaConfigurada", 'Int'>
+    readonly institucion_id: FieldRef<"JornadaConfigurada", 'Int'>
+    readonly nombre: FieldRef<"JornadaConfigurada", 'String'>
+    readonly dias_activos: FieldRef<"JornadaConfigurada", 'String'>
+    readonly modalidad: FieldRef<"JornadaConfigurada", 'String'>
+    readonly activa: FieldRef<"JornadaConfigurada", 'Boolean'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * JornadaConfigurada findUnique
+   */
+  export type JornadaConfiguradaFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JornadaConfigurada
+     */
+    select?: JornadaConfiguradaSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JornadaConfiguradaInclude<ExtArgs> | null
+    /**
+     * Filter, which JornadaConfigurada to fetch.
+     */
+    where: JornadaConfiguradaWhereUniqueInput
+  }
+
+  /**
+   * JornadaConfigurada findUniqueOrThrow
+   */
+  export type JornadaConfiguradaFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JornadaConfigurada
+     */
+    select?: JornadaConfiguradaSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JornadaConfiguradaInclude<ExtArgs> | null
+    /**
+     * Filter, which JornadaConfigurada to fetch.
+     */
+    where: JornadaConfiguradaWhereUniqueInput
+  }
+
+  /**
+   * JornadaConfigurada findFirst
+   */
+  export type JornadaConfiguradaFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JornadaConfigurada
+     */
+    select?: JornadaConfiguradaSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JornadaConfiguradaInclude<ExtArgs> | null
+    /**
+     * Filter, which JornadaConfigurada to fetch.
+     */
+    where?: JornadaConfiguradaWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of JornadaConfiguradas to fetch.
+     */
+    orderBy?: JornadaConfiguradaOrderByWithRelationInput | JornadaConfiguradaOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for JornadaConfiguradas.
+     */
+    cursor?: JornadaConfiguradaWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` JornadaConfiguradas from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` JornadaConfiguradas.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of JornadaConfiguradas.
+     */
+    distinct?: JornadaConfiguradaScalarFieldEnum | JornadaConfiguradaScalarFieldEnum[]
+  }
+
+  /**
+   * JornadaConfigurada findFirstOrThrow
+   */
+  export type JornadaConfiguradaFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JornadaConfigurada
+     */
+    select?: JornadaConfiguradaSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JornadaConfiguradaInclude<ExtArgs> | null
+    /**
+     * Filter, which JornadaConfigurada to fetch.
+     */
+    where?: JornadaConfiguradaWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of JornadaConfiguradas to fetch.
+     */
+    orderBy?: JornadaConfiguradaOrderByWithRelationInput | JornadaConfiguradaOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for JornadaConfiguradas.
+     */
+    cursor?: JornadaConfiguradaWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` JornadaConfiguradas from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` JornadaConfiguradas.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of JornadaConfiguradas.
+     */
+    distinct?: JornadaConfiguradaScalarFieldEnum | JornadaConfiguradaScalarFieldEnum[]
+  }
+
+  /**
+   * JornadaConfigurada findMany
+   */
+  export type JornadaConfiguradaFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JornadaConfigurada
+     */
+    select?: JornadaConfiguradaSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JornadaConfiguradaInclude<ExtArgs> | null
+    /**
+     * Filter, which JornadaConfiguradas to fetch.
+     */
+    where?: JornadaConfiguradaWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of JornadaConfiguradas to fetch.
+     */
+    orderBy?: JornadaConfiguradaOrderByWithRelationInput | JornadaConfiguradaOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing JornadaConfiguradas.
+     */
+    cursor?: JornadaConfiguradaWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` JornadaConfiguradas from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` JornadaConfiguradas.
+     */
+    skip?: number
+    distinct?: JornadaConfiguradaScalarFieldEnum | JornadaConfiguradaScalarFieldEnum[]
+  }
+
+  /**
+   * JornadaConfigurada create
+   */
+  export type JornadaConfiguradaCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JornadaConfigurada
+     */
+    select?: JornadaConfiguradaSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JornadaConfiguradaInclude<ExtArgs> | null
+    /**
+     * The data needed to create a JornadaConfigurada.
+     */
+    data: XOR<JornadaConfiguradaCreateInput, JornadaConfiguradaUncheckedCreateInput>
+  }
+
+  /**
+   * JornadaConfigurada createMany
+   */
+  export type JornadaConfiguradaCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many JornadaConfiguradas.
+     */
+    data: JornadaConfiguradaCreateManyInput | JornadaConfiguradaCreateManyInput[]
+  }
+
+  /**
+   * JornadaConfigurada createManyAndReturn
+   */
+  export type JornadaConfiguradaCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JornadaConfigurada
+     */
+    select?: JornadaConfiguradaSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * The data used to create many JornadaConfiguradas.
+     */
+    data: JornadaConfiguradaCreateManyInput | JornadaConfiguradaCreateManyInput[]
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JornadaConfiguradaIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * JornadaConfigurada update
+   */
+  export type JornadaConfiguradaUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JornadaConfigurada
+     */
+    select?: JornadaConfiguradaSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JornadaConfiguradaInclude<ExtArgs> | null
+    /**
+     * The data needed to update a JornadaConfigurada.
+     */
+    data: XOR<JornadaConfiguradaUpdateInput, JornadaConfiguradaUncheckedUpdateInput>
+    /**
+     * Choose, which JornadaConfigurada to update.
+     */
+    where: JornadaConfiguradaWhereUniqueInput
+  }
+
+  /**
+   * JornadaConfigurada updateMany
+   */
+  export type JornadaConfiguradaUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update JornadaConfiguradas.
+     */
+    data: XOR<JornadaConfiguradaUpdateManyMutationInput, JornadaConfiguradaUncheckedUpdateManyInput>
+    /**
+     * Filter which JornadaConfiguradas to update
+     */
+    where?: JornadaConfiguradaWhereInput
+  }
+
+  /**
+   * JornadaConfigurada upsert
+   */
+  export type JornadaConfiguradaUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JornadaConfigurada
+     */
+    select?: JornadaConfiguradaSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JornadaConfiguradaInclude<ExtArgs> | null
+    /**
+     * The filter to search for the JornadaConfigurada to update in case it exists.
+     */
+    where: JornadaConfiguradaWhereUniqueInput
+    /**
+     * In case the JornadaConfigurada found by the `where` argument doesn't exist, create a new JornadaConfigurada with this data.
+     */
+    create: XOR<JornadaConfiguradaCreateInput, JornadaConfiguradaUncheckedCreateInput>
+    /**
+     * In case the JornadaConfigurada was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<JornadaConfiguradaUpdateInput, JornadaConfiguradaUncheckedUpdateInput>
+  }
+
+  /**
+   * JornadaConfigurada delete
+   */
+  export type JornadaConfiguradaDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JornadaConfigurada
+     */
+    select?: JornadaConfiguradaSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JornadaConfiguradaInclude<ExtArgs> | null
+    /**
+     * Filter which JornadaConfigurada to delete.
+     */
+    where: JornadaConfiguradaWhereUniqueInput
+  }
+
+  /**
+   * JornadaConfigurada deleteMany
+   */
+  export type JornadaConfiguradaDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which JornadaConfiguradas to delete
+     */
+    where?: JornadaConfiguradaWhereInput
+  }
+
+  /**
+   * JornadaConfigurada without action
+   */
+  export type JornadaConfiguradaDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the JornadaConfigurada
+     */
+    select?: JornadaConfiguradaSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JornadaConfiguradaInclude<ExtArgs> | null
   }
 
 
@@ -13624,6 +14804,7 @@ export namespace Prisma {
     email: 'email',
     telefono: 'telefono',
     ciclo_escolar: 'ciclo_escolar',
+    grados_configurados: 'grados_configurados',
     inicializado: 'inicializado',
     carnet_counter_global: 'carnet_counter_global',
     carnet_counter_personal: 'carnet_counter_personal',
@@ -13634,6 +14815,18 @@ export namespace Prisma {
   };
 
   export type InstitucionScalarFieldEnum = (typeof InstitucionScalarFieldEnum)[keyof typeof InstitucionScalarFieldEnum]
+
+
+  export const JornadaConfiguradaScalarFieldEnum: {
+    id: 'id',
+    institucion_id: 'institucion_id',
+    nombre: 'nombre',
+    dias_activos: 'dias_activos',
+    modalidad: 'modalidad',
+    activa: 'activa'
+  };
+
+  export type JornadaConfiguradaScalarFieldEnum = (typeof JornadaConfiguradaScalarFieldEnum)[keyof typeof JornadaConfiguradaScalarFieldEnum]
 
 
   export const AlumnoScalarFieldEnum: {
@@ -13886,6 +15079,7 @@ export namespace Prisma {
     email?: StringNullableFilter<"Institucion"> | string | null
     telefono?: StringNullableFilter<"Institucion"> | string | null
     ciclo_escolar?: IntFilter<"Institucion"> | number
+    grados_configurados?: StringNullableFilter<"Institucion"> | string | null
     inicializado?: BoolFilter<"Institucion"> | boolean
     carnet_counter_global?: IntFilter<"Institucion"> | number
     carnet_counter_personal?: IntFilter<"Institucion"> | number
@@ -13893,6 +15087,7 @@ export namespace Prisma {
     creado_en?: DateTimeFilter<"Institucion"> | Date | string
     actualizado_en?: DateTimeFilter<"Institucion"> | Date | string
     master_recovery_key?: StringNullableFilter<"Institucion"> | string | null
+    jornadas?: JornadaConfiguradaListRelationFilter
   }
 
   export type InstitucionOrderByWithRelationInput = {
@@ -13910,6 +15105,7 @@ export namespace Prisma {
     email?: SortOrderInput | SortOrder
     telefono?: SortOrderInput | SortOrder
     ciclo_escolar?: SortOrder
+    grados_configurados?: SortOrderInput | SortOrder
     inicializado?: SortOrder
     carnet_counter_global?: SortOrder
     carnet_counter_personal?: SortOrder
@@ -13917,6 +15113,7 @@ export namespace Prisma {
     creado_en?: SortOrder
     actualizado_en?: SortOrder
     master_recovery_key?: SortOrderInput | SortOrder
+    jornadas?: JornadaConfiguradaOrderByRelationAggregateInput
   }
 
   export type InstitucionWhereUniqueInput = Prisma.AtLeast<{
@@ -13937,6 +15134,7 @@ export namespace Prisma {
     email?: StringNullableFilter<"Institucion"> | string | null
     telefono?: StringNullableFilter<"Institucion"> | string | null
     ciclo_escolar?: IntFilter<"Institucion"> | number
+    grados_configurados?: StringNullableFilter<"Institucion"> | string | null
     inicializado?: BoolFilter<"Institucion"> | boolean
     carnet_counter_global?: IntFilter<"Institucion"> | number
     carnet_counter_personal?: IntFilter<"Institucion"> | number
@@ -13944,6 +15142,7 @@ export namespace Prisma {
     creado_en?: DateTimeFilter<"Institucion"> | Date | string
     actualizado_en?: DateTimeFilter<"Institucion"> | Date | string
     master_recovery_key?: StringNullableFilter<"Institucion"> | string | null
+    jornadas?: JornadaConfiguradaListRelationFilter
   }, "id">
 
   export type InstitucionOrderByWithAggregationInput = {
@@ -13961,6 +15160,7 @@ export namespace Prisma {
     email?: SortOrderInput | SortOrder
     telefono?: SortOrderInput | SortOrder
     ciclo_escolar?: SortOrder
+    grados_configurados?: SortOrderInput | SortOrder
     inicializado?: SortOrder
     carnet_counter_global?: SortOrder
     carnet_counter_personal?: SortOrder
@@ -13993,6 +15193,7 @@ export namespace Prisma {
     email?: StringNullableWithAggregatesFilter<"Institucion"> | string | null
     telefono?: StringNullableWithAggregatesFilter<"Institucion"> | string | null
     ciclo_escolar?: IntWithAggregatesFilter<"Institucion"> | number
+    grados_configurados?: StringNullableWithAggregatesFilter<"Institucion"> | string | null
     inicializado?: BoolWithAggregatesFilter<"Institucion"> | boolean
     carnet_counter_global?: IntWithAggregatesFilter<"Institucion"> | number
     carnet_counter_personal?: IntWithAggregatesFilter<"Institucion"> | number
@@ -14000,6 +15201,69 @@ export namespace Prisma {
     creado_en?: DateTimeWithAggregatesFilter<"Institucion"> | Date | string
     actualizado_en?: DateTimeWithAggregatesFilter<"Institucion"> | Date | string
     master_recovery_key?: StringNullableWithAggregatesFilter<"Institucion"> | string | null
+  }
+
+  export type JornadaConfiguradaWhereInput = {
+    AND?: JornadaConfiguradaWhereInput | JornadaConfiguradaWhereInput[]
+    OR?: JornadaConfiguradaWhereInput[]
+    NOT?: JornadaConfiguradaWhereInput | JornadaConfiguradaWhereInput[]
+    id?: IntFilter<"JornadaConfigurada"> | number
+    institucion_id?: IntFilter<"JornadaConfigurada"> | number
+    nombre?: StringFilter<"JornadaConfigurada"> | string
+    dias_activos?: StringFilter<"JornadaConfigurada"> | string
+    modalidad?: StringFilter<"JornadaConfigurada"> | string
+    activa?: BoolFilter<"JornadaConfigurada"> | boolean
+    institucion?: XOR<InstitucionRelationFilter, InstitucionWhereInput>
+  }
+
+  export type JornadaConfiguradaOrderByWithRelationInput = {
+    id?: SortOrder
+    institucion_id?: SortOrder
+    nombre?: SortOrder
+    dias_activos?: SortOrder
+    modalidad?: SortOrder
+    activa?: SortOrder
+    institucion?: InstitucionOrderByWithRelationInput
+  }
+
+  export type JornadaConfiguradaWhereUniqueInput = Prisma.AtLeast<{
+    id?: number
+    institucion_id_nombre?: JornadaConfiguradaInstitucion_idNombreCompoundUniqueInput
+    AND?: JornadaConfiguradaWhereInput | JornadaConfiguradaWhereInput[]
+    OR?: JornadaConfiguradaWhereInput[]
+    NOT?: JornadaConfiguradaWhereInput | JornadaConfiguradaWhereInput[]
+    institucion_id?: IntFilter<"JornadaConfigurada"> | number
+    nombre?: StringFilter<"JornadaConfigurada"> | string
+    dias_activos?: StringFilter<"JornadaConfigurada"> | string
+    modalidad?: StringFilter<"JornadaConfigurada"> | string
+    activa?: BoolFilter<"JornadaConfigurada"> | boolean
+    institucion?: XOR<InstitucionRelationFilter, InstitucionWhereInput>
+  }, "id" | "institucion_id_nombre">
+
+  export type JornadaConfiguradaOrderByWithAggregationInput = {
+    id?: SortOrder
+    institucion_id?: SortOrder
+    nombre?: SortOrder
+    dias_activos?: SortOrder
+    modalidad?: SortOrder
+    activa?: SortOrder
+    _count?: JornadaConfiguradaCountOrderByAggregateInput
+    _avg?: JornadaConfiguradaAvgOrderByAggregateInput
+    _max?: JornadaConfiguradaMaxOrderByAggregateInput
+    _min?: JornadaConfiguradaMinOrderByAggregateInput
+    _sum?: JornadaConfiguradaSumOrderByAggregateInput
+  }
+
+  export type JornadaConfiguradaScalarWhereWithAggregatesInput = {
+    AND?: JornadaConfiguradaScalarWhereWithAggregatesInput | JornadaConfiguradaScalarWhereWithAggregatesInput[]
+    OR?: JornadaConfiguradaScalarWhereWithAggregatesInput[]
+    NOT?: JornadaConfiguradaScalarWhereWithAggregatesInput | JornadaConfiguradaScalarWhereWithAggregatesInput[]
+    id?: IntWithAggregatesFilter<"JornadaConfigurada"> | number
+    institucion_id?: IntWithAggregatesFilter<"JornadaConfigurada"> | number
+    nombre?: StringWithAggregatesFilter<"JornadaConfigurada"> | string
+    dias_activos?: StringWithAggregatesFilter<"JornadaConfigurada"> | string
+    modalidad?: StringWithAggregatesFilter<"JornadaConfigurada"> | string
+    activa?: BoolWithAggregatesFilter<"JornadaConfigurada"> | boolean
   }
 
   export type AlumnoWhereInput = {
@@ -14921,6 +16185,7 @@ export namespace Prisma {
     email?: string | null
     telefono?: string | null
     ciclo_escolar?: number
+    grados_configurados?: string | null
     inicializado?: boolean
     carnet_counter_global?: number
     carnet_counter_personal?: number
@@ -14928,6 +16193,7 @@ export namespace Prisma {
     creado_en?: Date | string
     actualizado_en?: Date | string
     master_recovery_key?: string | null
+    jornadas?: JornadaConfiguradaCreateNestedManyWithoutInstitucionInput
   }
 
   export type InstitucionUncheckedCreateInput = {
@@ -14945,6 +16211,7 @@ export namespace Prisma {
     email?: string | null
     telefono?: string | null
     ciclo_escolar?: number
+    grados_configurados?: string | null
     inicializado?: boolean
     carnet_counter_global?: number
     carnet_counter_personal?: number
@@ -14952,6 +16219,7 @@ export namespace Prisma {
     creado_en?: Date | string
     actualizado_en?: Date | string
     master_recovery_key?: string | null
+    jornadas?: JornadaConfiguradaUncheckedCreateNestedManyWithoutInstitucionInput
   }
 
   export type InstitucionUpdateInput = {
@@ -14968,6 +16236,7 @@ export namespace Prisma {
     email?: NullableStringFieldUpdateOperationsInput | string | null
     telefono?: NullableStringFieldUpdateOperationsInput | string | null
     ciclo_escolar?: IntFieldUpdateOperationsInput | number
+    grados_configurados?: NullableStringFieldUpdateOperationsInput | string | null
     inicializado?: BoolFieldUpdateOperationsInput | boolean
     carnet_counter_global?: IntFieldUpdateOperationsInput | number
     carnet_counter_personal?: IntFieldUpdateOperationsInput | number
@@ -14975,6 +16244,7 @@ export namespace Prisma {
     creado_en?: DateTimeFieldUpdateOperationsInput | Date | string
     actualizado_en?: DateTimeFieldUpdateOperationsInput | Date | string
     master_recovery_key?: NullableStringFieldUpdateOperationsInput | string | null
+    jornadas?: JornadaConfiguradaUpdateManyWithoutInstitucionNestedInput
   }
 
   export type InstitucionUncheckedUpdateInput = {
@@ -14992,6 +16262,7 @@ export namespace Prisma {
     email?: NullableStringFieldUpdateOperationsInput | string | null
     telefono?: NullableStringFieldUpdateOperationsInput | string | null
     ciclo_escolar?: IntFieldUpdateOperationsInput | number
+    grados_configurados?: NullableStringFieldUpdateOperationsInput | string | null
     inicializado?: BoolFieldUpdateOperationsInput | boolean
     carnet_counter_global?: IntFieldUpdateOperationsInput | number
     carnet_counter_personal?: IntFieldUpdateOperationsInput | number
@@ -14999,6 +16270,7 @@ export namespace Prisma {
     creado_en?: DateTimeFieldUpdateOperationsInput | Date | string
     actualizado_en?: DateTimeFieldUpdateOperationsInput | Date | string
     master_recovery_key?: NullableStringFieldUpdateOperationsInput | string | null
+    jornadas?: JornadaConfiguradaUncheckedUpdateManyWithoutInstitucionNestedInput
   }
 
   export type InstitucionCreateManyInput = {
@@ -15016,6 +16288,7 @@ export namespace Prisma {
     email?: string | null
     telefono?: string | null
     ciclo_escolar?: number
+    grados_configurados?: string | null
     inicializado?: boolean
     carnet_counter_global?: number
     carnet_counter_personal?: number
@@ -15039,6 +16312,7 @@ export namespace Prisma {
     email?: NullableStringFieldUpdateOperationsInput | string | null
     telefono?: NullableStringFieldUpdateOperationsInput | string | null
     ciclo_escolar?: IntFieldUpdateOperationsInput | number
+    grados_configurados?: NullableStringFieldUpdateOperationsInput | string | null
     inicializado?: BoolFieldUpdateOperationsInput | boolean
     carnet_counter_global?: IntFieldUpdateOperationsInput | number
     carnet_counter_personal?: IntFieldUpdateOperationsInput | number
@@ -15063,6 +16337,7 @@ export namespace Prisma {
     email?: NullableStringFieldUpdateOperationsInput | string | null
     telefono?: NullableStringFieldUpdateOperationsInput | string | null
     ciclo_escolar?: IntFieldUpdateOperationsInput | number
+    grados_configurados?: NullableStringFieldUpdateOperationsInput | string | null
     inicializado?: BoolFieldUpdateOperationsInput | boolean
     carnet_counter_global?: IntFieldUpdateOperationsInput | number
     carnet_counter_personal?: IntFieldUpdateOperationsInput | number
@@ -15070,6 +16345,65 @@ export namespace Prisma {
     creado_en?: DateTimeFieldUpdateOperationsInput | Date | string
     actualizado_en?: DateTimeFieldUpdateOperationsInput | Date | string
     master_recovery_key?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type JornadaConfiguradaCreateInput = {
+    nombre: string
+    dias_activos: string
+    modalidad?: string
+    activa?: boolean
+    institucion?: InstitucionCreateNestedOneWithoutJornadasInput
+  }
+
+  export type JornadaConfiguradaUncheckedCreateInput = {
+    id?: number
+    institucion_id?: number
+    nombre: string
+    dias_activos: string
+    modalidad?: string
+    activa?: boolean
+  }
+
+  export type JornadaConfiguradaUpdateInput = {
+    nombre?: StringFieldUpdateOperationsInput | string
+    dias_activos?: StringFieldUpdateOperationsInput | string
+    modalidad?: StringFieldUpdateOperationsInput | string
+    activa?: BoolFieldUpdateOperationsInput | boolean
+    institucion?: InstitucionUpdateOneRequiredWithoutJornadasNestedInput
+  }
+
+  export type JornadaConfiguradaUncheckedUpdateInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    institucion_id?: IntFieldUpdateOperationsInput | number
+    nombre?: StringFieldUpdateOperationsInput | string
+    dias_activos?: StringFieldUpdateOperationsInput | string
+    modalidad?: StringFieldUpdateOperationsInput | string
+    activa?: BoolFieldUpdateOperationsInput | boolean
+  }
+
+  export type JornadaConfiguradaCreateManyInput = {
+    id?: number
+    institucion_id?: number
+    nombre: string
+    dias_activos: string
+    modalidad?: string
+    activa?: boolean
+  }
+
+  export type JornadaConfiguradaUpdateManyMutationInput = {
+    nombre?: StringFieldUpdateOperationsInput | string
+    dias_activos?: StringFieldUpdateOperationsInput | string
+    modalidad?: StringFieldUpdateOperationsInput | string
+    activa?: BoolFieldUpdateOperationsInput | boolean
+  }
+
+  export type JornadaConfiguradaUncheckedUpdateManyInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    institucion_id?: IntFieldUpdateOperationsInput | number
+    nombre?: StringFieldUpdateOperationsInput | string
+    dias_activos?: StringFieldUpdateOperationsInput | string
+    modalidad?: StringFieldUpdateOperationsInput | string
+    activa?: BoolFieldUpdateOperationsInput | boolean
   }
 
   export type AlumnoCreateInput = {
@@ -16122,9 +17456,19 @@ export namespace Prisma {
     not?: NestedDateTimeFilter<$PrismaModel> | Date | string
   }
 
+  export type JornadaConfiguradaListRelationFilter = {
+    every?: JornadaConfiguradaWhereInput
+    some?: JornadaConfiguradaWhereInput
+    none?: JornadaConfiguradaWhereInput
+  }
+
   export type SortOrderInput = {
     sort: SortOrder
     nulls?: NullsOrder
+  }
+
+  export type JornadaConfiguradaOrderByRelationAggregateInput = {
+    _count?: SortOrder
   }
 
   export type InstitucionCountOrderByAggregateInput = {
@@ -16142,6 +17486,7 @@ export namespace Prisma {
     email?: SortOrder
     telefono?: SortOrder
     ciclo_escolar?: SortOrder
+    grados_configurados?: SortOrder
     inicializado?: SortOrder
     carnet_counter_global?: SortOrder
     carnet_counter_personal?: SortOrder
@@ -16175,6 +17520,7 @@ export namespace Prisma {
     email?: SortOrder
     telefono?: SortOrder
     ciclo_escolar?: SortOrder
+    grados_configurados?: SortOrder
     inicializado?: SortOrder
     carnet_counter_global?: SortOrder
     carnet_counter_personal?: SortOrder
@@ -16199,6 +17545,7 @@ export namespace Prisma {
     email?: SortOrder
     telefono?: SortOrder
     ciclo_escolar?: SortOrder
+    grados_configurados?: SortOrder
     inicializado?: SortOrder
     carnet_counter_global?: SortOrder
     carnet_counter_personal?: SortOrder
@@ -16287,6 +17634,53 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedDateTimeFilter<$PrismaModel>
     _max?: NestedDateTimeFilter<$PrismaModel>
+  }
+
+  export type InstitucionRelationFilter = {
+    is?: InstitucionWhereInput
+    isNot?: InstitucionWhereInput
+  }
+
+  export type JornadaConfiguradaInstitucion_idNombreCompoundUniqueInput = {
+    institucion_id: number
+    nombre: string
+  }
+
+  export type JornadaConfiguradaCountOrderByAggregateInput = {
+    id?: SortOrder
+    institucion_id?: SortOrder
+    nombre?: SortOrder
+    dias_activos?: SortOrder
+    modalidad?: SortOrder
+    activa?: SortOrder
+  }
+
+  export type JornadaConfiguradaAvgOrderByAggregateInput = {
+    id?: SortOrder
+    institucion_id?: SortOrder
+  }
+
+  export type JornadaConfiguradaMaxOrderByAggregateInput = {
+    id?: SortOrder
+    institucion_id?: SortOrder
+    nombre?: SortOrder
+    dias_activos?: SortOrder
+    modalidad?: SortOrder
+    activa?: SortOrder
+  }
+
+  export type JornadaConfiguradaMinOrderByAggregateInput = {
+    id?: SortOrder
+    institucion_id?: SortOrder
+    nombre?: SortOrder
+    dias_activos?: SortOrder
+    modalidad?: SortOrder
+    activa?: SortOrder
+  }
+
+  export type JornadaConfiguradaSumOrderByAggregateInput = {
+    id?: SortOrder
+    institucion_id?: SortOrder
   }
 
   export type DateTimeNullableFilter<$PrismaModel = never> = {
@@ -16956,6 +18350,20 @@ export namespace Prisma {
     id?: SortOrder
   }
 
+  export type JornadaConfiguradaCreateNestedManyWithoutInstitucionInput = {
+    create?: XOR<JornadaConfiguradaCreateWithoutInstitucionInput, JornadaConfiguradaUncheckedCreateWithoutInstitucionInput> | JornadaConfiguradaCreateWithoutInstitucionInput[] | JornadaConfiguradaUncheckedCreateWithoutInstitucionInput[]
+    connectOrCreate?: JornadaConfiguradaCreateOrConnectWithoutInstitucionInput | JornadaConfiguradaCreateOrConnectWithoutInstitucionInput[]
+    createMany?: JornadaConfiguradaCreateManyInstitucionInputEnvelope
+    connect?: JornadaConfiguradaWhereUniqueInput | JornadaConfiguradaWhereUniqueInput[]
+  }
+
+  export type JornadaConfiguradaUncheckedCreateNestedManyWithoutInstitucionInput = {
+    create?: XOR<JornadaConfiguradaCreateWithoutInstitucionInput, JornadaConfiguradaUncheckedCreateWithoutInstitucionInput> | JornadaConfiguradaCreateWithoutInstitucionInput[] | JornadaConfiguradaUncheckedCreateWithoutInstitucionInput[]
+    connectOrCreate?: JornadaConfiguradaCreateOrConnectWithoutInstitucionInput | JornadaConfiguradaCreateOrConnectWithoutInstitucionInput[]
+    createMany?: JornadaConfiguradaCreateManyInstitucionInputEnvelope
+    connect?: JornadaConfiguradaWhereUniqueInput | JornadaConfiguradaWhereUniqueInput[]
+  }
+
   export type StringFieldUpdateOperationsInput = {
     set?: string
   }
@@ -16978,6 +18386,48 @@ export namespace Prisma {
 
   export type DateTimeFieldUpdateOperationsInput = {
     set?: Date | string
+  }
+
+  export type JornadaConfiguradaUpdateManyWithoutInstitucionNestedInput = {
+    create?: XOR<JornadaConfiguradaCreateWithoutInstitucionInput, JornadaConfiguradaUncheckedCreateWithoutInstitucionInput> | JornadaConfiguradaCreateWithoutInstitucionInput[] | JornadaConfiguradaUncheckedCreateWithoutInstitucionInput[]
+    connectOrCreate?: JornadaConfiguradaCreateOrConnectWithoutInstitucionInput | JornadaConfiguradaCreateOrConnectWithoutInstitucionInput[]
+    upsert?: JornadaConfiguradaUpsertWithWhereUniqueWithoutInstitucionInput | JornadaConfiguradaUpsertWithWhereUniqueWithoutInstitucionInput[]
+    createMany?: JornadaConfiguradaCreateManyInstitucionInputEnvelope
+    set?: JornadaConfiguradaWhereUniqueInput | JornadaConfiguradaWhereUniqueInput[]
+    disconnect?: JornadaConfiguradaWhereUniqueInput | JornadaConfiguradaWhereUniqueInput[]
+    delete?: JornadaConfiguradaWhereUniqueInput | JornadaConfiguradaWhereUniqueInput[]
+    connect?: JornadaConfiguradaWhereUniqueInput | JornadaConfiguradaWhereUniqueInput[]
+    update?: JornadaConfiguradaUpdateWithWhereUniqueWithoutInstitucionInput | JornadaConfiguradaUpdateWithWhereUniqueWithoutInstitucionInput[]
+    updateMany?: JornadaConfiguradaUpdateManyWithWhereWithoutInstitucionInput | JornadaConfiguradaUpdateManyWithWhereWithoutInstitucionInput[]
+    deleteMany?: JornadaConfiguradaScalarWhereInput | JornadaConfiguradaScalarWhereInput[]
+  }
+
+  export type JornadaConfiguradaUncheckedUpdateManyWithoutInstitucionNestedInput = {
+    create?: XOR<JornadaConfiguradaCreateWithoutInstitucionInput, JornadaConfiguradaUncheckedCreateWithoutInstitucionInput> | JornadaConfiguradaCreateWithoutInstitucionInput[] | JornadaConfiguradaUncheckedCreateWithoutInstitucionInput[]
+    connectOrCreate?: JornadaConfiguradaCreateOrConnectWithoutInstitucionInput | JornadaConfiguradaCreateOrConnectWithoutInstitucionInput[]
+    upsert?: JornadaConfiguradaUpsertWithWhereUniqueWithoutInstitucionInput | JornadaConfiguradaUpsertWithWhereUniqueWithoutInstitucionInput[]
+    createMany?: JornadaConfiguradaCreateManyInstitucionInputEnvelope
+    set?: JornadaConfiguradaWhereUniqueInput | JornadaConfiguradaWhereUniqueInput[]
+    disconnect?: JornadaConfiguradaWhereUniqueInput | JornadaConfiguradaWhereUniqueInput[]
+    delete?: JornadaConfiguradaWhereUniqueInput | JornadaConfiguradaWhereUniqueInput[]
+    connect?: JornadaConfiguradaWhereUniqueInput | JornadaConfiguradaWhereUniqueInput[]
+    update?: JornadaConfiguradaUpdateWithWhereUniqueWithoutInstitucionInput | JornadaConfiguradaUpdateWithWhereUniqueWithoutInstitucionInput[]
+    updateMany?: JornadaConfiguradaUpdateManyWithWhereWithoutInstitucionInput | JornadaConfiguradaUpdateManyWithWhereWithoutInstitucionInput[]
+    deleteMany?: JornadaConfiguradaScalarWhereInput | JornadaConfiguradaScalarWhereInput[]
+  }
+
+  export type InstitucionCreateNestedOneWithoutJornadasInput = {
+    create?: XOR<InstitucionCreateWithoutJornadasInput, InstitucionUncheckedCreateWithoutJornadasInput>
+    connectOrCreate?: InstitucionCreateOrConnectWithoutJornadasInput
+    connect?: InstitucionWhereUniqueInput
+  }
+
+  export type InstitucionUpdateOneRequiredWithoutJornadasNestedInput = {
+    create?: XOR<InstitucionCreateWithoutJornadasInput, InstitucionUncheckedCreateWithoutJornadasInput>
+    connectOrCreate?: InstitucionCreateOrConnectWithoutJornadasInput
+    upsert?: InstitucionUpsertWithoutJornadasInput
+    connect?: InstitucionWhereUniqueInput
+    update?: XOR<XOR<InstitucionUpdateToOneWithWhereWithoutJornadasInput, InstitucionUpdateWithoutJornadasInput>, InstitucionUncheckedUpdateWithoutJornadasInput>
   }
 
   export type AsistenciaCreateNestedManyWithoutAlumnoInput = {
@@ -17653,6 +19103,172 @@ export namespace Prisma {
     gt?: number | FloatFieldRefInput<$PrismaModel>
     gte?: number | FloatFieldRefInput<$PrismaModel>
     not?: NestedFloatNullableFilter<$PrismaModel> | number | null
+  }
+
+  export type JornadaConfiguradaCreateWithoutInstitucionInput = {
+    nombre: string
+    dias_activos: string
+    modalidad?: string
+    activa?: boolean
+  }
+
+  export type JornadaConfiguradaUncheckedCreateWithoutInstitucionInput = {
+    id?: number
+    nombre: string
+    dias_activos: string
+    modalidad?: string
+    activa?: boolean
+  }
+
+  export type JornadaConfiguradaCreateOrConnectWithoutInstitucionInput = {
+    where: JornadaConfiguradaWhereUniqueInput
+    create: XOR<JornadaConfiguradaCreateWithoutInstitucionInput, JornadaConfiguradaUncheckedCreateWithoutInstitucionInput>
+  }
+
+  export type JornadaConfiguradaCreateManyInstitucionInputEnvelope = {
+    data: JornadaConfiguradaCreateManyInstitucionInput | JornadaConfiguradaCreateManyInstitucionInput[]
+  }
+
+  export type JornadaConfiguradaUpsertWithWhereUniqueWithoutInstitucionInput = {
+    where: JornadaConfiguradaWhereUniqueInput
+    update: XOR<JornadaConfiguradaUpdateWithoutInstitucionInput, JornadaConfiguradaUncheckedUpdateWithoutInstitucionInput>
+    create: XOR<JornadaConfiguradaCreateWithoutInstitucionInput, JornadaConfiguradaUncheckedCreateWithoutInstitucionInput>
+  }
+
+  export type JornadaConfiguradaUpdateWithWhereUniqueWithoutInstitucionInput = {
+    where: JornadaConfiguradaWhereUniqueInput
+    data: XOR<JornadaConfiguradaUpdateWithoutInstitucionInput, JornadaConfiguradaUncheckedUpdateWithoutInstitucionInput>
+  }
+
+  export type JornadaConfiguradaUpdateManyWithWhereWithoutInstitucionInput = {
+    where: JornadaConfiguradaScalarWhereInput
+    data: XOR<JornadaConfiguradaUpdateManyMutationInput, JornadaConfiguradaUncheckedUpdateManyWithoutInstitucionInput>
+  }
+
+  export type JornadaConfiguradaScalarWhereInput = {
+    AND?: JornadaConfiguradaScalarWhereInput | JornadaConfiguradaScalarWhereInput[]
+    OR?: JornadaConfiguradaScalarWhereInput[]
+    NOT?: JornadaConfiguradaScalarWhereInput | JornadaConfiguradaScalarWhereInput[]
+    id?: IntFilter<"JornadaConfigurada"> | number
+    institucion_id?: IntFilter<"JornadaConfigurada"> | number
+    nombre?: StringFilter<"JornadaConfigurada"> | string
+    dias_activos?: StringFilter<"JornadaConfigurada"> | string
+    modalidad?: StringFilter<"JornadaConfigurada"> | string
+    activa?: BoolFilter<"JornadaConfigurada"> | boolean
+  }
+
+  export type InstitucionCreateWithoutJornadasInput = {
+    nombre: string
+    logo_base64?: string | null
+    logo_path?: string | null
+    horario_inicio?: string | null
+    horario_salida?: string | null
+    margen_puntualidad_min?: number
+    direccion?: string | null
+    pais?: string | null
+    departamento?: string | null
+    municipio?: string | null
+    email?: string | null
+    telefono?: string | null
+    ciclo_escolar?: number
+    grados_configurados?: string | null
+    inicializado?: boolean
+    carnet_counter_global?: number
+    carnet_counter_personal?: number
+    carnet_counter_alumnos?: number
+    creado_en?: Date | string
+    actualizado_en?: Date | string
+    master_recovery_key?: string | null
+  }
+
+  export type InstitucionUncheckedCreateWithoutJornadasInput = {
+    id?: number
+    nombre: string
+    logo_base64?: string | null
+    logo_path?: string | null
+    horario_inicio?: string | null
+    horario_salida?: string | null
+    margen_puntualidad_min?: number
+    direccion?: string | null
+    pais?: string | null
+    departamento?: string | null
+    municipio?: string | null
+    email?: string | null
+    telefono?: string | null
+    ciclo_escolar?: number
+    grados_configurados?: string | null
+    inicializado?: boolean
+    carnet_counter_global?: number
+    carnet_counter_personal?: number
+    carnet_counter_alumnos?: number
+    creado_en?: Date | string
+    actualizado_en?: Date | string
+    master_recovery_key?: string | null
+  }
+
+  export type InstitucionCreateOrConnectWithoutJornadasInput = {
+    where: InstitucionWhereUniqueInput
+    create: XOR<InstitucionCreateWithoutJornadasInput, InstitucionUncheckedCreateWithoutJornadasInput>
+  }
+
+  export type InstitucionUpsertWithoutJornadasInput = {
+    update: XOR<InstitucionUpdateWithoutJornadasInput, InstitucionUncheckedUpdateWithoutJornadasInput>
+    create: XOR<InstitucionCreateWithoutJornadasInput, InstitucionUncheckedCreateWithoutJornadasInput>
+    where?: InstitucionWhereInput
+  }
+
+  export type InstitucionUpdateToOneWithWhereWithoutJornadasInput = {
+    where?: InstitucionWhereInput
+    data: XOR<InstitucionUpdateWithoutJornadasInput, InstitucionUncheckedUpdateWithoutJornadasInput>
+  }
+
+  export type InstitucionUpdateWithoutJornadasInput = {
+    nombre?: StringFieldUpdateOperationsInput | string
+    logo_base64?: NullableStringFieldUpdateOperationsInput | string | null
+    logo_path?: NullableStringFieldUpdateOperationsInput | string | null
+    horario_inicio?: NullableStringFieldUpdateOperationsInput | string | null
+    horario_salida?: NullableStringFieldUpdateOperationsInput | string | null
+    margen_puntualidad_min?: IntFieldUpdateOperationsInput | number
+    direccion?: NullableStringFieldUpdateOperationsInput | string | null
+    pais?: NullableStringFieldUpdateOperationsInput | string | null
+    departamento?: NullableStringFieldUpdateOperationsInput | string | null
+    municipio?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    telefono?: NullableStringFieldUpdateOperationsInput | string | null
+    ciclo_escolar?: IntFieldUpdateOperationsInput | number
+    grados_configurados?: NullableStringFieldUpdateOperationsInput | string | null
+    inicializado?: BoolFieldUpdateOperationsInput | boolean
+    carnet_counter_global?: IntFieldUpdateOperationsInput | number
+    carnet_counter_personal?: IntFieldUpdateOperationsInput | number
+    carnet_counter_alumnos?: IntFieldUpdateOperationsInput | number
+    creado_en?: DateTimeFieldUpdateOperationsInput | Date | string
+    actualizado_en?: DateTimeFieldUpdateOperationsInput | Date | string
+    master_recovery_key?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type InstitucionUncheckedUpdateWithoutJornadasInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    nombre?: StringFieldUpdateOperationsInput | string
+    logo_base64?: NullableStringFieldUpdateOperationsInput | string | null
+    logo_path?: NullableStringFieldUpdateOperationsInput | string | null
+    horario_inicio?: NullableStringFieldUpdateOperationsInput | string | null
+    horario_salida?: NullableStringFieldUpdateOperationsInput | string | null
+    margen_puntualidad_min?: IntFieldUpdateOperationsInput | number
+    direccion?: NullableStringFieldUpdateOperationsInput | string | null
+    pais?: NullableStringFieldUpdateOperationsInput | string | null
+    departamento?: NullableStringFieldUpdateOperationsInput | string | null
+    municipio?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    telefono?: NullableStringFieldUpdateOperationsInput | string | null
+    ciclo_escolar?: IntFieldUpdateOperationsInput | number
+    grados_configurados?: NullableStringFieldUpdateOperationsInput | string | null
+    inicializado?: BoolFieldUpdateOperationsInput | boolean
+    carnet_counter_global?: IntFieldUpdateOperationsInput | number
+    carnet_counter_personal?: IntFieldUpdateOperationsInput | number
+    carnet_counter_alumnos?: IntFieldUpdateOperationsInput | number
+    creado_en?: DateTimeFieldUpdateOperationsInput | Date | string
+    actualizado_en?: DateTimeFieldUpdateOperationsInput | Date | string
+    master_recovery_key?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type AsistenciaCreateWithoutAlumnoInput = {
@@ -18937,6 +20553,37 @@ export namespace Prisma {
     excusas?: ExcusaUncheckedUpdateManyWithoutAlumnoNestedInput
   }
 
+  export type JornadaConfiguradaCreateManyInstitucionInput = {
+    id?: number
+    nombre: string
+    dias_activos: string
+    modalidad?: string
+    activa?: boolean
+  }
+
+  export type JornadaConfiguradaUpdateWithoutInstitucionInput = {
+    nombre?: StringFieldUpdateOperationsInput | string
+    dias_activos?: StringFieldUpdateOperationsInput | string
+    modalidad?: StringFieldUpdateOperationsInput | string
+    activa?: BoolFieldUpdateOperationsInput | boolean
+  }
+
+  export type JornadaConfiguradaUncheckedUpdateWithoutInstitucionInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    nombre?: StringFieldUpdateOperationsInput | string
+    dias_activos?: StringFieldUpdateOperationsInput | string
+    modalidad?: StringFieldUpdateOperationsInput | string
+    activa?: BoolFieldUpdateOperationsInput | boolean
+  }
+
+  export type JornadaConfiguradaUncheckedUpdateManyWithoutInstitucionInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    nombre?: StringFieldUpdateOperationsInput | string
+    dias_activos?: StringFieldUpdateOperationsInput | string
+    modalidad?: StringFieldUpdateOperationsInput | string
+    activa?: BoolFieldUpdateOperationsInput | boolean
+  }
+
   export type AsistenciaCreateManyAlumnoInput = {
     id?: number
     persona_tipo: string
@@ -19319,6 +20966,10 @@ export namespace Prisma {
    * Aliases for legacy arg types
    */
     /**
+     * @deprecated Use InstitucionCountOutputTypeDefaultArgs instead
+     */
+    export type InstitucionCountOutputTypeArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = InstitucionCountOutputTypeDefaultArgs<ExtArgs>
+    /**
      * @deprecated Use AlumnoCountOutputTypeDefaultArgs instead
      */
     export type AlumnoCountOutputTypeArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = AlumnoCountOutputTypeDefaultArgs<ExtArgs>
@@ -19334,6 +20985,10 @@ export namespace Prisma {
      * @deprecated Use InstitucionDefaultArgs instead
      */
     export type InstitucionArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = InstitucionDefaultArgs<ExtArgs>
+    /**
+     * @deprecated Use JornadaConfiguradaDefaultArgs instead
+     */
+    export type JornadaConfiguradaArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = JornadaConfiguradaDefaultArgs<ExtArgs>
     /**
      * @deprecated Use AlumnoDefaultArgs instead
      */

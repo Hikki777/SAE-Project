@@ -43,6 +43,7 @@
     "electron:dev": "electron electron/main.js",
     "dist": "node scripts/prepare-clean-db.js && npm run icons && npm run build:frontend && electron-builder",
     "dist:win": "node scripts/prepare-clean-db.js && npm run icons && npm run build:frontend && electron-builder --win --config.nsis.artifactName=SAE-${version}-Setup.exe",
+    "dist:stable-fresh": "node scripts/prepare-stable-fresh-db.js && npm run icons && npm run build:frontend && electron-builder --win --config.extraMetadata.saeBuildMode=stable-fresh --config.nsis.artifactName=SAE-${version}-Stable-Fresh-Setup.exe",
     "dist:debug": "npm run icons && npm run build:frontend && electron-builder --dir",
     "dist:linux": "npm run icons && npm run build:frontend && electron-builder --linux",
     "dist:mac": "npm run icons && npm run build:frontend && electron-builder --mac",

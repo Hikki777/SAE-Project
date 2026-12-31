@@ -134,6 +134,7 @@ exports.Prisma.InstitucionScalarFieldEnum = {
   email: 'email',
   telefono: 'telefono',
   ciclo_escolar: 'ciclo_escolar',
+  grados_configurados: 'grados_configurados',
   inicializado: 'inicializado',
   carnet_counter_global: 'carnet_counter_global',
   carnet_counter_personal: 'carnet_counter_personal',
@@ -141,6 +142,15 @@ exports.Prisma.InstitucionScalarFieldEnum = {
   creado_en: 'creado_en',
   actualizado_en: 'actualizado_en',
   master_recovery_key: 'master_recovery_key'
+};
+
+exports.Prisma.JornadaConfiguradaScalarFieldEnum = {
+  id: 'id',
+  institucion_id: 'institucion_id',
+  nombre: 'nombre',
+  dias_activos: 'dias_activos',
+  modalidad: 'modalidad',
+  activa: 'activa'
 };
 
 exports.Prisma.AlumnoScalarFieldEnum = {
@@ -299,6 +309,7 @@ exports.Prisma.NullsOrder = {
 
 exports.Prisma.ModelName = {
   Institucion: 'Institucion',
+  JornadaConfigurada: 'JornadaConfigurada',
   Alumno: 'Alumno',
   Personal: 'Personal',
   CodigoQr: 'CodigoQr',
